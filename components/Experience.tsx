@@ -12,7 +12,7 @@ function ExperienceCard({ image, role, roleClass, company, date, location, summa
             <div className="Experience-card">
                 <div className="Left">
                     <div className="Image">
-                        <Image src={image} alt={`${company} logo`} sizes="(max-width: 768px) 56px, (max-width: 1000px) 96px, (min-width: 1778px) 320px, (min-width: 1600px) 18vw, (min-width: 1389px) 250px, 18vw" />
+                        <Image src={image} alt={`${company} logo`} sizes="(max-width: 768px) 56px, (max-width: 1000px) 80px, (min-width: 1814px) 272px, (min-width: 1600px) 15vw, (min-width: 1414px) 212px, 15vw" />
                     </div>
                 </div>
                 <div className="Middle">

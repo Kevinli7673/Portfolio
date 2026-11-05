@@ -1,10 +1,10 @@
 .projects-grid {
-    padding: 14% 8% 4% 8%;
+    padding: 14% 14% 4% 14%;
     background-color: #F6F3EE;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     justify-content: center;
-    min-height: 40vw;
+    min-height: 34vw;
 }
 
 .ProjectCard > * {
@@ -20,9 +20,9 @@
 .ProjectCard {
     background-color: #FFF7EB;
     border: 1px black solid;
-    padding: clamp(24px, 3vw, 48px);
+    padding: clamp(20px, 2.55vw, 40px);
     min-width: 0;
-    gap: 16px;
+    gap: 14px;
     display: flex;
     justify-content: flex-start;
     flex-direction: column;
@@ -31,7 +31,7 @@
 }
 
 .ProjectCard .Name {
-    font-size: clamp(1rem, calc(3vw + .7rem), 10rem);
+    font-size: clamp(1rem, calc(2.55vw + .6rem), 8.5rem);
     font-family: var(--font-lora), serif;
     margin: 0;
     padding-right: 48px;
@@ -41,11 +41,11 @@
 .ProjectCard .Role {
     margin: 0;
     color: #655e54;
-    font-size: clamp(.7rem, calc(.8vw + .3rem), 4rem);
+    font-size: clamp(.7rem, calc(.68vw + .25rem), 3.4rem);
 }
 
 .ProjectCard .Description {
-    font-size: clamp(1rem, calc(1vw + .3rem), 5rem);
+    font-size: clamp(.875rem, calc(.85vw + .25rem), 4.25rem);
     max-width: 58ch;
     margin: 0;
     line-height: 1.6;
@@ -78,10 +78,10 @@
 
 .ProjectCard .Year {
     position: absolute;
-    top: 32px;
-    right: 24px;
+    top: 28px;
+    right: 20px;
     color: #655e54;
-    font-size: clamp(.5rem, calc(.8vw + .2rem), 3rem);
+    font-size: clamp(.5rem, calc(.68vw + .17rem), 2.55rem);
 }
 
 
@@ -168,6 +168,10 @@
         padding: 0;
     }
 
+    .ProjectCard .Description {
+        font-size: 1rem;
+    }
+
     .ProjectCard .Role {
         font-size: .75rem;
     }
@@ -184,8 +188,8 @@
 
 @media (min-width: 1600px) {
     .ProjectCard {
-        padding: 2.5rem;
-        gap: 1rem;
+        padding: 2.125rem;
+        gap: .875rem;
     }
 
     .ProjectCard .tag {
