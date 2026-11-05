@@ -7,3 +7,23 @@ html {
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
+
+#Experience, #Projects {
+    scroll-margin-top: 10vh;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding-top: calc(105px + env(safe-area-inset-top, 0px));
+    }
+
+    #Experience, #Projects {
+        scroll-margin-top: calc(105px + env(safe-area-inset-top, 0px));
+    }
+}
+
+@media (min-width: 1600px) {
+    html {
+        font-size: clamp(16px, 0.9vw, 22px);
+    }
+}

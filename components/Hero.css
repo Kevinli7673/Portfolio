@@ -35,10 +35,11 @@
     gap: 40px;
     font-size: clamp(1.5rem, calc(1.2vw + .5rem), 3rem);
     width: 18vw;
+    flex-shrink: 0;
     max-width: 600px;
 }
 
-img {
+.Hero img {
     width: 18vw;
     height: 18vw;
     max-width: 600px;
@@ -62,32 +63,54 @@ img {
 }
 
 @media (max-width: 768px) {
-
     .Hero {
         flex-direction: column;
-        gap: 5%;
-        align-items: center;
-        min-height: 95vh;
+        gap: 32px;
+        min-height: calc(100svh - 105px);
         width: 100%;
+        padding: 36px 24px 40px;
         box-sizing: border-box;
     }
 
-    img {
-        width: 40vw;
-        height: 40vw;
+    .Hero .leftSide {
+        margin: 0;
+        width: 100%;
+        max-width: 560px;
     }
 
-    .rightSide {
-        margin-top: 2%;
-        width: 40vw;
+    .heroQuote {
+        font-size: clamp(2.2rem, 8.5vw, 3.5rem);
+        line-height: 1.2;
     }
 
-    .leftSide {
-        margin-top: -3%;
-        max-width: 80%;
+    .heroQuote p {
+        margin: 0;
     }
 
-     .br1 {
+    .Caption {
+        margin-top: 24px;
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .Caption p {
+        margin: 0;
+    }
+
+    .Hero .rightSide {
+        margin: 0;
+        width: 100%;
+        gap: 16px;
+        font-size: 1.125rem;
+    }
+
+    .Hero img {
+        width: clamp(140px, 42vw, 200px);
+        height: auto;
+        aspect-ratio: 1;
+    }
+
+    .br1 {
         display: none;
     }
 }

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import "./Hero.css";
 
-const words = ["Software Engineer", "Fav games: Souls likes", "CS Major", "Rising Sophmore at UCF", "I like noodle"];
+const words = ["Software Engineer", "Fav games: Souls likes", "CS @ UCF", "I like noodle"];
 
 function Hero() {
     const [index, setIndex] = useState(0);

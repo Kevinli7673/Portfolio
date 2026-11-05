@@ -3,7 +3,6 @@ import IST from "@/assets/IST.jpg";
 import KH from "@/assets/KH-logo.png";
 import KDI from "@/assets/KDI-logo.png";
 import SASE from "@/assets/SASE-logo.png";
-import GPK from "@/assets/gpk-logo.png";
 
 export interface ExperienceEntry {
     image: StaticImageData;
@@ -19,73 +18,59 @@ export interface ExperienceEntry {
 
 export const experiences: ExperienceEntry[] = [
     {
+        image: KH,
+        role: "Software Developer Intern",
+        company: "Knight Hacks",
+        date: "Sep 2026 – Present",
+        location: "Orlando, FL",
+        summary: "Built tools for the dev team and automated job discovery for 6,000+ Discord users.",
+        details: [
+            "Automated Discord task updates with TypeScript and tRPC, refreshing within 600 ms.",
+            "Designed 7 PostgreSQL tables and 18 Zod schemas for a career job board.",
+            "Scanned 309 employer boards, 10 feeds, and 3 APIs in under 3 seconds with Python.",
+        ],
+        tags: ["TypeScript", "tRPC", "PostgreSQL", "Python"],
+    },
+    {
         image: KDI,
         role: "Software Engineer Lead",
-        roleClass: "long-title",
         company: "Knights Design Interactive",
-        date: "Jul. 2026 - Present",
+        date: "Jul 2026 – Present",
         location: "Orlando, FL",
-        summary: "Spearheading member portal planning and engineering workflow for a 4-person team.",
+        summary: "Led six developers to ship a member portal in one semester and grow active membership by 35%.",
         details: [
-            "Spearheaded member portal planning, defining sprints, PR rotation, and workflow for a 4-person engineering team.",
-            "Established PR review workflow and template to improve code quality and team collaboration before development kickoff."
+            "Deployed a portal for 300+ members on AWS Lightsail with automated S3 backups.",
+            "Cut login and data bugs by 50% with Drizzle ORM and PostgreSQL.",
+            "Halved review rounds with PR templates and a rotating reviewer schedule.",
         ],
-        tags: ["Leadership", "Project Management", "Software Engineering"]
+        tags: ["TypeScript", "Drizzle ORM", "AWS", "PostgreSQL"],
     },
     {
         image: SASE,
-        role: "Software Engineer",
-        roleClass: "long-title",
+        role: "Software Engineer Intern",
         company: "UCF SASE",
-        date: "Mar. 2026 - Present",
+        date: "Mar 2026 – Present",
         location: "Orlando, FL",
-        summary: "Building tools and automations for 700+ chapter members including OAuth SSO, QR check-in, and Discord bots.",
+        summary: "Improved sign-up and event check-in for a chapter of 700+ members.",
         details: [
-            "Implemented unified OAuth2 single sign-on for GitHub, Discord, and Google, backed by Supabase, standardizing authentication for 700+ chapter members.",
-            "Cut member check-in time 75% by replacing a Google Form with a QR-code sign-in on a connected database, and built in-house forms and event-scheduling systems.",
-            "Built Discord bots that auto-posted event reminders from the live calendar, increasing member attendance visibility, and restructured the team monorepo cutting new contributor setup times."
+            "Cut sign-up time by 20% with Discord, Google, and email login through Supabase.",
+            "Reduced event check-in time by 75% with QR codes and a connected database.",
+            "Built Node.js Discord bots to post event reminders from the live calendar.",
         ],
-        tags: ["OAuth2", "Supabase", "Discord Bots", "TypeScript"]
+        tags: ["Supabase", "Node.js", "OAuth2"],
     },
     {
         image: IST,
         role: "Software Engineer Intern",
-        roleClass: "long-title",
-        company: "UCF - Institute For Simulation & Training",
-        date: "June 2026 - Jul. 2026",
+        company: "UCF Institute for Simulation & Training",
+        date: "May – Jul 2026",
         location: "Orlando, FL",
-        summary: "Built a real-time Unity VR radiation simulator shipped as an open-source prototype for ORAU.",
+        summary: "Built a Unity VR radiation simulator running at 90 FPS on Quest 3.",
         details: [
-            "Built a dual-perspective (macro + first-person) rendering system with real-time switching across 10+ radiation sources, shipped as an open-source prototype for ORAU that saves $2,500 per setup over physical lab equipment.",
-            "Engineered a real-time VR radiation simulator in Unity (C#) accurately rendering alpha, beta, and gamma particle trail physics, achieving stable 90 FPS on Meta Quest 3."
+            "Rendered alpha, beta, and gamma radiation trails in Unity with C#.",
+            "Added live overview and first-person views across 10+ radiation sources.",
+            "Delivered an open-source ORAU prototype that saved $2,500 per lab setup.",
         ],
-        tags: ["Unity Engine", "Virtual Reality", "C#"]
+        tags: ["Unity", "C#", "Virtual Reality"],
     },
-    {
-        image: GPK,
-        role: "Treasurer",
-        company: "Graphic Programming Knights",
-        date: "May 2026 - Present",
-        location: "Orlando, FL",
-        summary: "Manage finances for GPK, a CS RSO serving 160+ UCF students, overseeing club budget, expense reports, and event reimbursements.",
-        details: [
-            "Led procurement of 100+ branded club t-shirts, negotiating vendor pricing and coordinating design selection, ordering, and member distribution",
-            "Manage event budgets for 5+ workshops and socials per semester, coordinating with officers to fund food, prizes, and materials within budget.",
-            "Developed the club's website from scratch with TypeScript, Next.js, and Three.js improving member access to schedules, workshops, and resources."
-        ],
-        tags: ["Finance & Budgeting", "Web Development", "Leadership"]
-    },
-    {
-        image: KH,
-        role: "Outreach Team",
-        company: "Knight Hacks",
-        date: "Jan. 2026 - Present",
-        location: "Orlando, FL",
-        summary: "Led tabling initiatives and drove social media growth through targeted event announcements and multi-channel marketing campaigns.",
-        details: [
-            "Led tabling initiatives welcoming 100+ new students and drove a 40% increase in event turnout via promotional media.",
-            "Drove 50,000+ Instagram views by executing targeted event announcements and multi-channel marketing campaigns."
-        ],
-        tags: ["Public Speaking", "Content Creation", "Marketing"]
-    }
 ];

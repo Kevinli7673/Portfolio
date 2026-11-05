@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { projects, type Project } from "@/data/projects";
 import { gsap } from "@/lib/gsap";
@@ -7,7 +8,8 @@ import "./Projects.css";
 
 function ProjectsCard({ name, role, year, description, tags, image }: Project) {
     return (
-        <div className="ProjectCard" style={{ "--card-image": `url(${image.src})` } as React.CSSProperties}>
+        <div className={`ProjectCard${image ? " has-preview" : ""}`} style={image ? { "--card-image": `url(${image.src})` } as React.CSSProperties : undefined}>
+            {image && <Image className="project-image" src={image} alt={`${name} preview`} sizes="(max-width: 768px) 90vw, 1px" />}
             <div className="Name text">
                 <span>{name}</span>
             </div>

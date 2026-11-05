@@ -12,12 +12,15 @@ function ExperienceCard({ image, role, roleClass, company, date, location, summa
             <div className="Experience-card">
                 <div className="Left">
                     <div className="Image">
-                        <Image src={image} alt="Company Logo" />
+                        <Image src={image} alt={`${company} logo`} />
                     </div>
                 </div>
                 <div className="Middle">
-                    <div className={`Role ${roleClass ?? ""}`}>
-                        <span>{role}</span>
+                    <div className="Experience-heading">
+                        <div className={`Role ${roleClass ?? ""}`}>
+                            <span>{role}</span>
+                        </div>
+                        <div className="Date"><span>{date}</span></div>
                     </div>
                     <div className="Company">
                         <span>{company}</span>
@@ -35,11 +38,7 @@ function ExperienceCard({ image, role, roleClass, company, date, location, summa
                         {tags.map(tag => (<span key={tag} className="tags">{tag}</span>))}
                     </div>
                 </div>
-                <div className="Date">
-                    <span>{date}</span>
-                </div>
             </div>
-            <hr className="Bottom_hr" />
         </>
     );
 }
@@ -48,34 +47,75 @@ function Experience() {
     const sectionRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const ctx = gsap.context(() => {
-            gsap.from([".Title", ".caption"], {
-                opacity: 0,
-                y: 30,
-                duration: 0.8,
-                ease: "power3.out",
-                stagger: 0.15,
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top 80%",
-                },
-            });
+        let pointer: { x: number; y: number } | null = null;
+        let hovered: Element | null = null;
 
-            gsap.utils.toArray<HTMLElement>(".Experience-card").forEach(card => {
-                gsap.from(card, {
+        const updateHover = () => {
+            const target = pointer
+                ? document.elementFromPoint(pointer.x, pointer.y)?.closest(".Middle")
+                : null;
+            const next = target && sectionRef.current?.contains(target) ? target : null;
+            if (next === hovered) return;
+            hovered?.removeAttribute("data-hovered");
+            next?.setAttribute("data-hovered", "");
+            hovered = next;
+        };
+
+        const trackPointer = (event: PointerEvent) => {
+            pointer = event.pointerType === "mouse" ? { x: event.clientX, y: event.clientY } : null;
+        };
+        const clearPointer = () => {
+            pointer = null;
+            updateHover();
+        };
+
+        window.addEventListener("pointermove", trackPointer, { passive: true });
+        document.addEventListener("pointerleave", clearPointer);
+        window.addEventListener("blur", clearPointer);
+        // Follow the cursor during Lenis scrolling and GSAP entrance animations.
+        gsap.ticker.add(updateHover);
+        return () => {
+            window.removeEventListener("pointermove", trackPointer);
+            document.removeEventListener("pointerleave", clearPointer);
+            window.removeEventListener("blur", clearPointer);
+            gsap.ticker.remove(updateHover);
+            hovered?.removeAttribute("data-hovered");
+        };
+    }, []);
+
+    useEffect(() => {
+        const motion = gsap.matchMedia();
+        motion.add("(prefers-reduced-motion: no-preference)", () => {
+            const ctx = gsap.context(() => {
+                gsap.from([".Title", ".caption"], {
                     opacity: 0,
-                    y: 40,
-                    duration: 0.7,
-                    ease: "power2.out",
+                    y: 16,
+                    duration: 0.55,
+                    ease: "power3.out",
+                    stagger: 0.15,
                     scrollTrigger: {
-                        trigger: card,
-                        start: "top 85%",
+                        trigger: sectionRef.current,
+                        start: "top 80%",
                     },
                 });
-            });
-        }, sectionRef);
 
-        return () => ctx.revert();
+                gsap.utils.toArray<HTMLElement>(".Experience-card").forEach(card => {
+                    gsap.from(card, {
+                        opacity: 0,
+                        y: 20,
+                        duration: 0.55,
+                        ease: "power2.out",
+                        scrollTrigger: {
+                            trigger: card,
+                            start: "top 85%",
+                        },
+                    });
+                });
+            }, sectionRef);
+            return () => ctx.revert();
+        });
+
+        return () => motion.revert();
     }, []);
 
     return (
@@ -86,7 +126,7 @@ function Experience() {
             <div className="caption">
                 <p>My Professional Journey: Growth Through Internships and Leadership</p>
             </div>
-            {experiences.map(experience => (<ExperienceCard key={experience.company} {...experience} />))}
+            {experiences.map(experience => (<ExperienceCard key={`${experience.company}-${experience.role}`} {...experience} />))}
         </div>
     );
 }
