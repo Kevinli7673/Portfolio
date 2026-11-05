@@ -12,14 +12,14 @@ function ExperienceCard({ image, role, roleClass, company, date, location, summa
             <div className="Experience-card">
                 <div className="Left">
                     <div className="Image">
-                        <Image src={image} alt={`${company} logo`} />
+                        <Image src={image} alt={`${company} logo`} sizes="(max-width: 768px) 56px, (max-width: 1000px) 96px, (min-width: 1778px) 320px, (min-width: 1600px) 18vw, (min-width: 1389px) 250px, 18vw" />
                     </div>
                 </div>
                 <div className="Middle">
                     <div className="Experience-heading">
-                        <div className={`Role ${roleClass ?? ""}`}>
+                        <h3 className={`Role ${roleClass ?? ""}`}>
                             <span>{role}</span>
-                        </div>
+                        </h3>
                         <div className="Date"><span>{date}</span></div>
                     </div>
                     <div className="Company">
@@ -120,9 +120,9 @@ function Experience() {
 
     return (
         <div className="experience" id="Experience" ref={sectionRef}>
-            <div className="Title">
+            <h2 className="Title">
                 <span>Experience</span>
-            </div>
+            </h2>
             <div className="caption">
                 <p>My Professional Journey: Growth Through Internships and Leadership</p>
             </div>

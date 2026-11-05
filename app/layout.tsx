@@ -31,9 +31,28 @@ const sourceSerif4 = Source_Serif_4({
     subsets: ["latin"],
 });
 
+const title = "Kevin Li — Software Engineer & UCF CS Student";
+const description = "Kevin Li is a software engineer and computer science student at UCF. Explore his projects in AI, robotics, and web development, plus his experience.";
+
 export const metadata: Metadata = {
-    title: "kevli.dev",
-    description: "Kevin Li's portfolio — projects, experience, and other exciting stuff.",
+    metadataBase: new URL("https://kevli.dev"),
+    title,
+    description,
+    alternates: { canonical: "/" },
+    openGraph: {
+        type: "website",
+        url: "/",
+        siteName: "Kevin Li",
+        title,
+        description,
+        locale: "en_US",
+    },
+    twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images: [{ url: "/opengraph-image", alt: "Kevin Li — Software Engineer. CS @ UCF." }],
+    },
     icons: { icon: "/campfire.gif" },
 };
 

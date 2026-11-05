@@ -6,13 +6,13 @@ import { projects, type Project } from "@/data/projects";
 import { gsap } from "@/lib/gsap";
 import "./Projects.css";
 
-function ProjectsCard({ name, role, year, description, tags, image }: Project) {
+function ProjectsCard({ name, role, year, description, tags, image, url }: Project) {
     return (
         <div className={`ProjectCard${image ? " has-preview" : ""}`} style={image ? { "--card-image": `url(${image.src})` } as React.CSSProperties : undefined}>
             {image && <Image className="project-image" src={image} alt={`${name} preview`} sizes="(max-width: 768px) 90vw, 1px" />}
-            <div className="Name text">
-                <span>{name}</span>
-            </div>
+            <h3 className="Name text">
+                <a href={url} target="_blank" rel="noopener noreferrer">{name}<span className="sr-only"> (opens in a new tab)</span></a>
+            </h3>
             <div className="Role">
                 <span>{role}</span>
             </div>
@@ -54,6 +54,7 @@ function Projects() {
 
     return (
         <div className="Project-Section" id="Projects" ref={sectionRef}>
+            <h2 className="sr-only">Projects</h2>
             <div className="Hover_caption">
                 <span>Hover to preview</span>
             </div>

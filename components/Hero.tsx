@@ -37,6 +37,7 @@ function Hero() {
     return (
         <>
             <div className="Hero" ref={heroRef}>
+                <h1 className="sr-only">Kevin Li — Software Engineer &amp; UCF CS Student</h1>
                 <div className="leftSide">
                     <div className="heroQuote">
                         <p>
