@@ -50,43 +50,6 @@ function Experience({ standalone = false }: { standalone?: boolean }) {
     const sectionRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        let pointer: { x: number; y: number } | null = null;
-        let hovered: Element | null = null;
-
-        const updateHover = () => {
-            const target = pointer
-                ? document.elementFromPoint(pointer.x, pointer.y)?.closest(".Middle")
-                : null;
-            const next = target && sectionRef.current?.contains(target) ? target : null;
-            if (next === hovered) return;
-            hovered?.removeAttribute("data-hovered");
-            next?.setAttribute("data-hovered", "");
-            hovered = next;
-        };
-
-        const trackPointer = (event: PointerEvent) => {
-            pointer = event.pointerType === "mouse" ? { x: event.clientX, y: event.clientY } : null;
-        };
-        const clearPointer = () => {
-            pointer = null;
-            updateHover();
-        };
-
-        window.addEventListener("pointermove", trackPointer, { passive: true });
-        document.addEventListener("pointerleave", clearPointer);
-        window.addEventListener("blur", clearPointer);
-        // Follow the cursor during Lenis scrolling and GSAP entrance animations.
-        gsap.ticker.add(updateHover);
-        return () => {
-            window.removeEventListener("pointermove", trackPointer);
-            document.removeEventListener("pointerleave", clearPointer);
-            window.removeEventListener("blur", clearPointer);
-            gsap.ticker.remove(updateHover);
-            hovered?.removeAttribute("data-hovered");
-        };
-    }, []);
-
-    useEffect(() => {
         const motion = gsap.matchMedia();
         motion.add("(prefers-reduced-motion: no-preference)", () => {
             const ctx = gsap.context(() => {
