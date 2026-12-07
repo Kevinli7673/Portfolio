@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { experiences, type ExperienceEntry } from "@/data/experience";
-import { gsap } from "@/lib/gsap";
+import { useSectionEntrance } from "@/lib/useSectionEntrance";
 import "./Experience.css";
 
 function ExperienceCard({ heading: Heading, image, role, roleClass, company, date, location, summary, details, tags }: ExperienceEntry & { heading: "h2" | "h3" }) {
@@ -47,44 +46,7 @@ function ExperienceCard({ heading: Heading, image, role, roleClass, company, dat
 function Experience({ standalone = false }: { standalone?: boolean }) {
     const entries = standalone ? experiences : experiences.slice(0, 2);
     const Heading = standalone ? "h1" : "h2";
-    const sectionRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const motion = gsap.matchMedia();
-        motion.add("(prefers-reduced-motion: no-preference)", () => {
-            const ctx = gsap.context(() => {
-                gsap.from([".Title", ".caption"], {
-                    opacity: 0,
-                    y: 16,
-                    duration: 0.55,
-                    ease: "power3.out",
-                    stagger: 0.15,
-                    scrollTrigger: {
-                        once: true,
-                        trigger: sectionRef.current,
-                        start: "top 80%",
-                    },
-                });
-
-                gsap.utils.toArray<HTMLElement>(".Experience-card").forEach(card => {
-                    gsap.from(card, {
-                        opacity: 0,
-                        y: 20,
-                        duration: 0.55,
-                        ease: "power2.out",
-                        scrollTrigger: {
-                            once: true,
-                            trigger: card,
-                            start: "top 85%",
-                        },
-                    });
-                });
-            }, sectionRef);
-            return () => ctx.revert();
-        });
-
-        return () => motion.revert();
-    }, []);
+    const sectionRef = useSectionEntrance(".Title, .caption, .Experience-card, .collection-link");
 
     return (
         <div className="experience" id="Experience" ref={sectionRef}>

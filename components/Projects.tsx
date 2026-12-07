@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef } from "react";
 import { projects, type Project } from "@/data/projects";
-import { gsap } from "@/lib/gsap";
+import { useSectionEntrance } from "@/lib/useSectionEntrance";
 import "./Projects.css";
 
 function ProjectsCard({ heading: Heading, name, role, year, description, tags, image, url }: Project & { heading: "h2" | "h3" }) {
@@ -33,28 +32,7 @@ function ProjectsCard({ heading: Heading, name, role, year, description, tags, i
 function Projects({ standalone = false }: { standalone?: boolean }) {
     const entries = standalone ? projects : projects.slice(0, 4);
     const Heading = standalone ? "h1" : "h2";
-    const sectionRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const ctx = gsap.context(() => {
-            gsap.utils.toArray<HTMLElement>(".ProjectCard").forEach(card => {
-                gsap.from(card, {
-                    opacity: 0,
-                    y: 40,
-                    scale: 0.96,
-                    duration: 0.7,
-                    ease: "power2.out",
-                    scrollTrigger: {
-                        once: true,
-                        trigger: card,
-                        start: "top 85%",
-                    },
-                });
-            });
-        }, sectionRef);
-
-        return () => ctx.revert();
-    }, []);
+    const sectionRef = useSectionEntrance(".collection-title, .Hover_caption, .ProjectCard, .collection-link");
 
     return (
         <div className="Project-Section" id="Projects" ref={sectionRef}>
