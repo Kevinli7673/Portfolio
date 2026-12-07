@@ -1,5 +1,5 @@
 .projects-grid {
-    padding: 14% 14% 4% 14%;
+    padding: 2rem 14% 4%;
     background-color: #F6F3EE;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -13,6 +13,7 @@
 }
 
 .Project-Section {
+    background-color: #F6F3EE;
     position: relative;
     scroll-margin-top: 10vh;
 }
@@ -88,9 +89,9 @@
 .Hover_caption {
     background-color: #F6F3EE;
     color: #655e54;
-    position: absolute;
-    top: 4%;
-    right: 4%;
+    margin: 0;
+    padding: 1.5rem 14% 0;
+    text-align: right;
 }
 
 

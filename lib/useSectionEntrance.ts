@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 
-export function useSectionEntrance(selector: string) {
+export function useSectionEntrance(selector: string, stagger = 0.3) {
     const sectionRef = useRef<HTMLDivElement>(null);
 
     useLayoutEffect(() => {
@@ -20,14 +20,14 @@ export function useSectionEntrance(selector: string) {
                         y: 0,
                         duration: 0.8,
                         ease: "power3.out",
-                        stagger: 0.3,
+                        stagger,
                         clearProps: "opacity,transform",
                     });
                 }),
             });
         });
         return () => motion.revert();
-    }, [selector]);
+    }, [selector, stagger]);
 
     return sectionRef;
 }

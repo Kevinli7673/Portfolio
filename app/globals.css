@@ -81,11 +81,6 @@ html {
 }
 
 .collection-title ~ .Hover_caption {
-    position: static;
     text-align: center;
     padding: 1rem;
-}
-
-.collection-title ~ .projects-grid {
-    padding-top: 2rem;
 }

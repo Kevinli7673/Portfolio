@@ -32,7 +32,7 @@ function ProjectsCard({ heading: Heading, name, role, year, description, tags, i
 function Projects({ standalone = false }: { standalone?: boolean }) {
     const entries = standalone ? projects : projects.slice(0, 4);
     const Heading = standalone ? "h1" : "h2";
-    const sectionRef = useSectionEntrance(".collection-title, .Hover_caption, .ProjectCard, .collection-link");
+    const sectionRef = useSectionEntrance(".collection-title, .Hover_caption, .ProjectCard, .collection-link", 0.06);
 
     return (
         <div className="Project-Section" id="Projects" ref={sectionRef}>
