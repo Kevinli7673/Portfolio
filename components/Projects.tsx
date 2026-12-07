@@ -45,6 +45,7 @@ function Projects({ standalone = false }: { standalone?: boolean }) {
                     duration: 0.7,
                     ease: "power2.out",
                     scrollTrigger: {
+                        once: true,
                         trigger: card,
                         start: "top 85%",
                     },

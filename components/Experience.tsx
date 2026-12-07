@@ -60,6 +60,7 @@ function Experience({ standalone = false }: { standalone?: boolean }) {
                     ease: "power3.out",
                     stagger: 0.15,
                     scrollTrigger: {
+                        once: true,
                         trigger: sectionRef.current,
                         start: "top 80%",
                     },
@@ -72,6 +73,7 @@ function Experience({ standalone = false }: { standalone?: boolean }) {
                         duration: 0.55,
                         ease: "power2.out",
                         scrollTrigger: {
+                            once: true,
                             trigger: card,
                             start: "top 85%",
                         },
