@@ -40,9 +40,9 @@ html {
     border: 0;
 }
 
-.experience h2.Title,
-.experience h3.Role,
-.ProjectCard h3.Name {
+.experience .Title,
+.experience .Role,
+.ProjectCard .Name {
     margin: 0;
     font-weight: inherit;
 }
@@ -60,4 +60,32 @@ html {
 .ProjectCard .Name a:focus-visible {
     outline: 2px solid #a75e48;
     outline-offset: 4px;
+}
+
+.collection-link {
+    display: block;
+    padding: 1.25rem;
+    text-align: center;
+    background: #f6f3ee;
+    color: #613c30;
+    font-family: var(--font-source-serif-4), serif;
+    text-underline-offset: .2em;
+}
+
+.collection-title {
+    margin: 0;
+    padding: 2rem 0 0;
+    background: #f6f3ee;
+    text-align: center;
+    font: 400 clamp(2.5rem, 6vw, 6rem) var(--font-source-serif-4), serif;
+}
+
+.collection-title ~ .Hover_caption {
+    position: static;
+    text-align: center;
+    padding: 1rem;
+}
+
+.collection-title ~ .projects-grid {
+    padding-top: 2rem;
 }

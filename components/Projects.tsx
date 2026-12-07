@@ -1,18 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { projects, type Project } from "@/data/projects";
 import { gsap } from "@/lib/gsap";
 import "./Projects.css";
 
-function ProjectsCard({ name, role, year, description, tags, image, url }: Project) {
+function ProjectsCard({ heading: Heading, name, role, year, description, tags, image, url }: Project & { heading: "h2" | "h3" }) {
     return (
         <div className={`ProjectCard${image ? " has-preview" : ""}`} style={image ? { "--card-image": `url(${image.src})` } as React.CSSProperties : undefined}>
             {image && <Image className="project-image" src={image} alt={`${name} preview`} sizes="(max-width: 768px) 90vw, 1px" />}
-            <h3 className="Name text">
+            <Heading className="Name text">
                 <a href={url} target="_blank" rel="noopener noreferrer">{name}<span className="sr-only"> (opens in a new tab)</span></a>
-            </h3>
+            </Heading>
             <div className="Role">
                 <span>{role}</span>
             </div>
@@ -29,7 +30,9 @@ function ProjectsCard({ name, role, year, description, tags, image, url }: Proje
     );
 }
 
-function Projects() {
+function Projects({ standalone = false }: { standalone?: boolean }) {
+    const entries = standalone ? projects : projects.slice(0, 4);
+    const Heading = standalone ? "h1" : "h2";
     const sectionRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -54,13 +57,14 @@ function Projects() {
 
     return (
         <div className="Project-Section" id="Projects" ref={sectionRef}>
-            <h2 className="sr-only">Projects</h2>
+            <Heading className={standalone ? "collection-title" : "sr-only"}>Projects</Heading>
             <div className="Hover_caption">
                 <span>Hover to preview</span>
             </div>
             <div className="projects-grid">
-                {projects.map(p => <ProjectsCard key={p.name} {...p} />)}
+                {entries.map(p => <ProjectsCard heading={standalone ? "h2" : "h3"} key={p.name} {...p} />)}
             </div>
+            {!standalone && <Link className="collection-link" href="/projects">View all projects</Link>}
         </div>
     );
 }

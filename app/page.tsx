@@ -23,6 +23,15 @@ export default function Home() {
                     },
                 }).replace(/</g, "\\u003c") }}
             />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "WebSite",
+                    name: "Kevin Li",
+                    url: "https://kevli.dev/",
+                }) }}
+            />
             <Hero />
             <Experience />
             <Projects />

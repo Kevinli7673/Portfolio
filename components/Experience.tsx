@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { experiences, type ExperienceEntry } from "@/data/experience";
 import { gsap } from "@/lib/gsap";
 import "./Experience.css";
 
-function ExperienceCard({ image, role, roleClass, company, date, location, summary, details, tags }: ExperienceEntry) {
+function ExperienceCard({ heading: Heading, image, role, roleClass, company, date, location, summary, details, tags }: ExperienceEntry & { heading: "h2" | "h3" }) {
     return (
         <>
             <div className="Experience-card">
@@ -17,9 +18,9 @@ function ExperienceCard({ image, role, roleClass, company, date, location, summa
                 </div>
                 <div className="Middle">
                     <div className="Experience-heading">
-                        <h3 className={`Role ${roleClass ?? ""}`}>
+                        <Heading className={`Role ${roleClass ?? ""}`}>
                             <span>{role}</span>
-                        </h3>
+                        </Heading>
                         <div className="Date"><span>{date}</span></div>
                     </div>
                     <div className="Company">
@@ -43,7 +44,9 @@ function ExperienceCard({ image, role, roleClass, company, date, location, summa
     );
 }
 
-function Experience() {
+function Experience({ standalone = false }: { standalone?: boolean }) {
+    const entries = standalone ? experiences : experiences.slice(0, 2);
+    const Heading = standalone ? "h1" : "h2";
     const sectionRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -120,13 +123,14 @@ function Experience() {
 
     return (
         <div className="experience" id="Experience" ref={sectionRef}>
-            <h2 className="Title">
+            <Heading className="Title">
                 <span>Experience</span>
-            </h2>
+            </Heading>
             <div className="caption">
                 <p>My Professional Journey: Growth Through Internships and Leadership</p>
             </div>
-            {experiences.map(experience => (<ExperienceCard key={`${experience.company}-${experience.role}`} {...experience} />))}
+            {entries.map(experience => (<ExperienceCard heading={standalone ? "h2" : "h3"} key={`${experience.company}-${experience.role}`} {...experience} />))}
+            {!standalone && <Link className="collection-link" href="/experience">View all experience</Link>}
         </div>
     );
 }

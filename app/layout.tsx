@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { portfolioMetadata } from "@/lib/metadata";
 import { Geist, Inika, JetBrains_Mono, Lora, Source_Serif_4 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import Nav from "@/components/Nav";
@@ -34,27 +34,7 @@ const sourceSerif4 = Source_Serif_4({
 const title = "Kevin Li — Software Engineer & UCF CS Student";
 const description = "Kevin Li is a software engineer and computer science student at UCF. Explore his projects in AI, robotics, and web development, plus his experience.";
 
-export const metadata: Metadata = {
-    metadataBase: new URL("https://kevli.dev"),
-    title,
-    description,
-    alternates: { canonical: "/" },
-    openGraph: {
-        type: "website",
-        url: "/",
-        siteName: "Kevin Li",
-        title,
-        description,
-        locale: "en_US",
-    },
-    twitter: {
-        card: "summary_large_image",
-        title,
-        description,
-        images: [{ url: "/opengraph-image", alt: "Kevin Li — Software Engineer. CS @ UCF." }],
-    },
-    icons: { icon: "/campfire.gif" },
-};
+export const metadata = portfolioMetadata("/", title, description);
 
 export default function RootLayout({
     children,
