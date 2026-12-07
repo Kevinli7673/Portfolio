@@ -198,11 +198,11 @@
         transition: transform .3s ease-out;
     }
 
-    .experience .Middle[data-hovered]::before {
+    .experience .Middle:hover::before {
         opacity: 1;
     }
 
-    .experience .Middle[data-hovered] > * {
+    .experience .Middle:hover > * {
         transform: translateX(4px);
     }
 }
