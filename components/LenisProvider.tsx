@@ -28,7 +28,7 @@ function ScrollSync() {
 
 function LenisProvider({ children }: { children: React.ReactNode }) {
     return (
-        <ReactLenis root options={{ autoRaf: false, lerp: 0.16, stopInertiaOnNavigate: true }}>
+        <ReactLenis root options={{ autoRaf: false, lerp: 0.055, stopInertiaOnNavigate: true }}>
             <ScrollSync />
             {children}
         </ReactLenis>
