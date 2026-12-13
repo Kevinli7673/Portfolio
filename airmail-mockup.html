@@ -24,7 +24,8 @@
       main {
         container-type: inline-size;
         position: relative;
-        max-width: 1100px;
+        /* Fit the 81cqw desktop sheet between the two 8px page gutters. */
+        max-width: clamp(546px, (100dvh - 16px) / 0.81, 1100px);
         margin: auto;
         --ink: #1d477e;
         --hot: #dd3876;
@@ -204,6 +205,7 @@
         padding-top: 0.3cqw;
       }
       .cancel {
+        pointer-events: none;
         width: 30%;
         right: 8%;
         top: 6%;
@@ -1605,6 +1607,11 @@
         width: 100%;
         text-align: left;
       }
+      .roleDetail::before {
+        content: "";
+        position: absolute;
+        inset: 0 -1cqw -1.5cqw;
+      }
       .roleDetail .role,
       .roleDetail .stat {
         display: block;
@@ -1620,15 +1627,15 @@
           font-size: 4.55cqw;
         }
       }
-      .entry .roleDetail:is(:has(.role:hover, .stat:hover), :focus-visible) .stat path,
+      .entry .roleDetail:is(:hover, :focus-visible) .stat path,
       .entry .roleDetail[aria-expanded="true"] .stat path {
         stroke-dashoffset: 0;
       }
-      .entry .roleDetail:is(:has(.role:hover, .stat:hover), :focus-visible) .stat {
+      .entry .roleDetail:is(:hover, :focus-visible) .stat {
         color: #ac2358;
         transform: translateX(0.4cqw);
       }
-      .entry .roleDetail:is(:has(.role:hover, .stat:hover), :focus-visible) .role {
+      .entry .roleDetail:is(:hover, :focus-visible) .role {
         color: #862344;
         transform: translateX(0.4cqw);
       }
@@ -1923,11 +1930,6 @@
       }
       .roleDetail .stat strong {
         margin-left: 0.45cqw;
-      }
-      .roleDetail .role,
-      .roleDetail .stat {
-        margin-left: -0.65cqw;
-        padding-left: 0.65cqw;
       }
       .piece p,
       .career .entry .stat,

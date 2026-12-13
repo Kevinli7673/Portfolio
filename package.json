@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "verify": "playwright test",
+    "verify:visual": "playwright test --grep @visual",
+    "verify:report": "playwright show-report"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -17,6 +20,7 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
