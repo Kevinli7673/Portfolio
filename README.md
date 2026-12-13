@@ -3,7 +3,9 @@ My portfolio
 
 ## Airmail verification
 
-The Playwright suite opens `airmail-mockup.html` from the current checkout. The Next.js homepage is a separate design. No local server is needed. The mockup loads remote fonts and illustrations, so run with an internet connection.
+The Playwright suite opens `airmail-mockup.html` from the current checkout. The Next.js homepage is a separate design. No local server is needed. The opening uses local fonts and artwork. The Fleurish screenshots still require an internet connection.
+
+The opening illustrations come from Wikimedia Commons ([balloon](https://commons.wikimedia.org/wiki/File:Montgolfier_1783_LA2-Blitz-0246_blank.jpg), [swallow](https://commons.wikimedia.org/wiki/File:Swallow_Illustration.jpg), [rose](https://commons.wikimedia.org/wiki/File:Black_and_White_Dog_Rose_Drawing.jpg)). The Latin font files come from Google Fonts, with their licenses in `assets/fonts/`.
 
 From the repository root, install dependencies and the pinned Chromium headless browser, then run the checks.
 

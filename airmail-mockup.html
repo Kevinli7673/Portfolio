@@ -4,11 +4,55 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kevin Li · Airmail portfolio</title>
+    <script>
+      // Direct file previews load fonts through CSS because file URLs reject CORS preloads.
+      if (location.protocol !== "file:") {
+        for (const font of ["mrssaintdelafield", "specialelite", "gochihand", "imfellenglish", "imfellenglish-italic"]) {
+          const link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "font";
+          link.type = "font/woff2";
+          link.crossOrigin = "anonymous";
+          link.href = "assets/fonts/" + font + ".woff2";
+          document.head.append(link);
+        }
+      }
+    </script>
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=Inika:wght@400;700&family=IM+Fell+English:ital@0;1&family=Gochi+Hand&family=Mrs+Saint+Delafield&family=Special+Elite&display=swap");
+      @font-face {
+        font-family: "Mrs Saint Delafield";
+        src: url("assets/fonts/mrssaintdelafield.woff2") format("woff2");
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Gochi Hand";
+        src: url("assets/fonts/gochihand.woff2") format("woff2");
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Special Elite";
+        src: url("assets/fonts/specialelite.woff2") format("woff2");
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IM Fell English";
+        src: url("assets/fonts/imfellenglish.woff2") format("woff2");
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IM Fell English";
+        font-style: italic;
+        src: url("assets/fonts/imfellenglish-italic.woff2") format("woff2");
+        font-display: swap;
+      }
       html {
-        --radius: 8px;
-        padding: 8px;
+        background: #e2d6c0;
+        scrollbar-width: thin;
+        scrollbar-color: #806f5d55 transparent;
+        overflow-anchor: none;
+      }
+      html:has(.archive:not([hidden])) {
+        overflow: hidden;
       }
       * {
         box-sizing: border-box;
@@ -22,11 +66,7 @@
         margin: 0;
       }
       main {
-        container-type: inline-size;
         position: relative;
-        /* Fit the 81cqw desktop sheet between the two 8px page gutters. */
-        max-width: clamp(546px, (100dvh - 16px) / 0.81, 1100px);
-        margin: auto;
         --ink: #1d477e;
         --hot: #dd3876;
         --paper: #fbf2dc;
@@ -54,18 +94,17 @@
         outline: 2px dashed var(--hot);
         outline-offset: 4px;
       }
-      .desk {
+      .scroll {
         position: relative;
         isolation: isolate;
-        overflow: hidden;
+        overflow: clip;
+        min-height: 100dvh;
         background: #e2d6c0;
         background-image:
           linear-gradient(130deg, #f8ecd690, #b1926a16 70%),
           repeating-linear-gradient(3deg, #87643f08 0 1px, transparent 1px 4px);
-        border-radius: var(--radius);
-        padding: 3cqw 0 0;
       }
-      .desk:after,
+      .scroll:after,
       .page:after,
       .mail:after {
         content: "";
@@ -77,7 +116,7 @@
         opacity: 0.48;
         z-index: 20;
       }
-      .desk:before {
+      .scroll:before {
         content: "";
         position: absolute;
         inset: -10%;
@@ -92,9 +131,6 @@
         filter: blur(10px);
       }
       .stage {
-        position: relative;
-        height: 68cqw;
-        perspective: 1750px;
         display: grid;
         place-items: center;
       }
@@ -498,15 +534,13 @@
         position: absolute;
         inset: 0;
       }
-      .pocket {
-        background:
-          linear-gradient(32deg, #f9f0da 49.8%, #c5ad9255 50%, transparent 50.4%),
-          linear-gradient(-32deg, #f7ead2 49.8%, #c5ad9266 50%, transparent 50.4%);
-        clip-path: polygon(0 0, 50% 65%, 100% 0, 100% 100%, 0 100%);
+      .pocket,
+      .front::before {
+        clip-path: polygon(0 0, 50% var(--fold-depth, 65%), 100% 0, 100% 100%, 0 100%);
       }
       .flap {
         background: linear-gradient(#fdf6e6, #e6d5b4);
-        clip-path: polygon(0 0, 100% 0, 50% 64%);
+        clip-path: polygon(0 0, 100% 0, 50% var(--fold-depth, 64%));
         transform-origin: 50% 0;
       }
       @media (prefers-reduced-motion: reduce) {
@@ -515,63 +549,33 @@
           animation: none !important;
         }
       }
-      @container (max-width:545px) {
-        .stage {
-          height: 132cqw;
-        }
+      @container spread (max-width:545px) {
         .mail,
         .backmail {
-          width: 86%;
-          aspect-ratio: 0.805;
           transform: rotate(-3deg);
         }
         .mail:hover {
           transform: rotate(-2deg);
         }
-        .balloon {
-          width: 37%;
-          top: 6%;
-          left: 10%;
-        }
         .stamp {
-          width: 19%;
-          height: 16%;
-          top: 6%;
-          right: 7%;
+          width: 14%;
+          height: 25%;
         }
         .stamp b {
-          font-size: 2.1cqw;
-        }
-        .cancel {
-          top: 15%;
-          right: 6%;
-          width: 45%;
-        }
-        .p1 {
-          top: 12%;
-          width: 24%;
-        }
-        .p2 {
-          top: 30%;
-          width: 31%;
-          left: 30%;
+          font-size: 1.5cqw;
         }
         .address {
-          top: 48%;
-          left: 8%;
-          width: 84%;
-        }
-        .name {
-          font-size: 23cqw;
+          left: 38%;
+          width: 56%;
         }
         .addr {
-          font-size: 3.65cqw;
-          padding: 2.2cqw 0 0.7cqw;
+          font-size: 2.75cqw;
+          padding: 1.5cqw 0 0.6cqw;
         }
         .open {
-          font-size: 5.7cqw;
-          left: 35%;
-          bottom: 6.5%;
+          font-size: 4.3cqw;
+          left: 7%;
+          bottom: 11%;
         }
         nav {
           gap: 3.7cqw;
@@ -682,7 +686,7 @@
           margin-top: 6cqw;
         }
       }
-      .desk:after {
+      .scroll:after {
         opacity: 0.31;
       }
       .mail:after,
@@ -709,7 +713,7 @@
       .nextscreen:focus-visible {
         outline-offset: -3px;
       }
-      @container (max-width:545px) {
+      @container spread (max-width:545px) {
         .nextscreen {
           font-size: 3.1cqw;
         }
@@ -725,7 +729,7 @@
         width: 28%;
         right: 3%;
       }
-      @container (max-width:545px) {
+      @container spread (max-width:545px) {
         .letter p {
           width: 100%;
         }
@@ -770,18 +774,12 @@
       .mail .p2 {
         width: 20%;
       }
-      @container (max-width:545px) {
+      @container spread (max-width:545px) {
         .mail .name {
-          font-size: 22.8cqw;
+          font-size: 14.8cqw;
         }
         .mail .address {
-          top: 48%;
-        }
-        .mail .cancel {
-          top: 15%;
-        }
-        .mail .p2 {
-          width: 30%;
+          top: 40%;
         }
         .letter .rose {
           bottom: 12.5%;
@@ -801,7 +799,7 @@
       .leaf {
         display: none;
       }
-      @container (max-width:545px) {
+      @container spread (max-width:545px) {
         .career {
           padding: 7cqw 6cqw;
         }
@@ -859,42 +857,35 @@
         transform: scale(1.59);
         transform-origin: 46% 44%;
       }
-      .scroll {
-        height: 81cqw;
-        overflow: auto;
-        scrollbar-width: thin;
-        scrollbar-color: #806f5d55 transparent;
-        border-radius: var(--radius);
-        position: relative;
-        outline: none;
-      }
-      .scroll:focus-visible {
-        outline: 1px solid #ad2556;
-        outline-offset: 1px;
-      }
       .desk {
-        padding: 0;
-        overflow: clip;
-        --sheet: 81cqw;
-        --run: 88cqw;
+        container: spread / inline-size;
+        position: relative;
+        width: min(100%, max(546px, 137svh));
+        margin-inline: auto;
       }
-      .desk:after {
+      .scroll:after {
+        /* Keep the grain without blending the whole viewport on every frame. */
+        mix-blend-mode: normal;
         opacity: 0.22;
       }
       .intro {
-        height: calc(var(--sheet) + var(--run));
+        height: calc(100dvh + 88cqw);
         position: relative;
         z-index: 1;
       }
       .stage {
-        height: var(--sheet);
+        container-type: inline-size;
+        width: min(100%, 137svh);
+        margin-inline: auto;
+        --mail-top: calc(50% - 28cqw);
+        height: 100dvh;
         position: sticky;
         top: 0;
         isolation: isolate;
         perspective: 1500px;
       }
       .mail {
-        top: 12cqw;
+        top: var(--mail-top);
         transition: none;
         z-index: 5;
         will-change: transform;
@@ -904,7 +895,7 @@
       }
       .backmail,
       .front {
-        top: 12cqw;
+        top: var(--mail-top);
         position: absolute;
         width: 88%;
         aspect-ratio: 1.73;
@@ -913,7 +904,13 @@
       }
       .front {
         z-index: 3;
-        filter: drop-shadow(0 -0.2cqw 0.3cqw #512d1d20);
+      }
+      /* A narrow paper edge follows the pocket without blurring a moving layer. */
+      .front::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0.55cqw;
+        background: #512d1d22;
       }
       .flap {
         background: linear-gradient(175deg, #fff8e7, #dfcca8);
@@ -934,7 +931,7 @@
       }
       .letter {
         height: 63cqw;
-        top: 7cqw;
+        top: calc(50% - 31.5cqw);
         z-index: 2;
         opacity: 0;
         will-change: transform;
@@ -948,7 +945,7 @@
       }
       .scrollhint {
         position: absolute;
-        bottom: 4.1cqw;
+        bottom: max(3dvh, env(safe-area-inset-bottom));
         font: 2.5cqw var(--hand);
         animation: nod 2.4s ease-in-out infinite;
         pointer-events: none;
@@ -957,6 +954,38 @@
       @keyframes nod {
         50% {
           transform: translateY(0.65cqw);
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        /* Move the whole scene so an immediate tap or scroll can start the flip independently. */
+        .stage {
+          animation: deliver 780ms;
+        }
+        @keyframes deliver {
+          0% {
+            opacity: 0;
+            transform: translate(2%, 9svh) rotate(6deg) scale(0.96);
+            animation-timing-function: cubic-bezier(0.16, 0.7, 0.26, 1);
+          }
+          72% {
+            opacity: 1;
+            transform: translate(0, -0.45svh) rotate(-0.65deg) scale(1);
+            animation-timing-function: ease-in-out;
+          }
+          100% {
+            opacity: 1;
+            transform: none;
+          }
+        }
+        .scrollhint span {
+          display: block;
+          animation: reveal-hint 320ms 500ms ease-out backwards;
+        }
+        @keyframes reveal-hint {
+          from {
+            opacity: 0;
+            transform: translateY(6px);
+          }
         }
       }
       .puff {
@@ -1126,6 +1155,7 @@
       }
       .large img {
         width: 100%;
+        height: auto;
         display: block;
       }
       .large button {
@@ -1244,28 +1274,26 @@
           opacity: 0.76;
         }
       }
-      @container (max-width:545px) {
-        .scroll {
-          height: 148cqw;
+      @container spread (max-width:545px) {
+        .intro {
+          height: calc(100dvh + min(145cqw, 105svh));
         }
-        .desk {
-          --sheet: 148cqw;
-          --run: 145cqw;
+        .stage {
+          /* Keep every layer proportional when the mobile browser bars move. */
+          --mail-height: 57cqw;
+          --mail-top: calc(50% - var(--mail-height) / 2 - 4cqw);
+          --fold-depth: 55%;
+          width: min(100%, 73svh);
         }
-        .mail,
-        .front,
-        .backmail {
-          width: 86%;
-          aspect-ratio: 0.805;
-          top: 12cqw;
-        }
-        .scrollhint {
-          font-size: 4.4cqw;
-          bottom: 8cqw;
+        .stage :is(.mail, .backmail, .front, .flapholder) {
+          width: 84%;
+          height: var(--mail-height);
+          aspect-ratio: auto;
         }
         .letter {
-          height: 125cqw;
-          top: 9cqw;
+          --letter-height: clamp(125cqw, 80svh, 133cqw);
+          height: var(--letter-height);
+          top: calc(50% - var(--letter-height) / 2);
         }
         .work {
           padding: 1cqw 0 9cqw;
@@ -1421,16 +1449,12 @@
         position: absolute;
         width: 88%;
         aspect-ratio: 1.73;
-        top: 12cqw;
+        top: var(--mail-top);
         pointer-events: none;
-        filter: drop-shadow(0 0.45cqw 0.35cqw #8869494d);
         opacity: 0;
       }
       .flap {
         background: linear-gradient(#fff8e9, #eee1c5);
-      }
-      .front {
-        filter: drop-shadow(0 -0.35cqw 0.25cqw #512d1d33);
       }
       footer {
         isolation: auto;
@@ -1452,12 +1476,9 @@
       .career .entry button {
         padding: 0;
       }
-      @container (max-width:545px) {
-        .flapholder {
-          width: 86%;
-          aspect-ratio: 0.805;
-        }
+      @container spread (max-width:545px) {
         .scrollhint {
+          bottom: max(3dvh, calc(50% - var(--mail-height) / 2 - 14cqw), env(safe-area-inset-bottom));
           font-size: 4.7cqw;
         }
       }
@@ -1475,7 +1496,7 @@
       .work .piece:has([aria-expanded="true"]) {
         z-index: 4;
       }
-      .desk > .inkmark {
+      .scroll > .inkmark {
         z-index: 32;
       }
       .scrollhint {
@@ -1543,7 +1564,7 @@
       .work {
         padding-bottom: 5.2cqw;
       }
-      @container (max-width:545px) {
+      @container spread (max-width:545px) {
         .allwork {
           margin-top: 8cqw;
           font-size: 5.25cqw;
@@ -1622,7 +1643,7 @@
       .career .roleDetail .stat {
         font-size: 2.26cqw;
       }
-      @container (max-width:545px) {
+      @container spread (max-width:545px) {
         .career .roleDetail .stat {
           font-size: 4.55cqw;
         }
@@ -1679,13 +1700,11 @@
         font-size: 2.7cqw;
       }
       .archive {
-        position: absolute;
+        position: fixed;
         inset: 0;
         z-index: 100;
         background: #e3d6be;
         overflow: hidden;
-        border-radius: var(--radius);
-        box-shadow: 0 0 0 1px #73532b17;
         transform-origin: left center;
         isolation: isolate;
       }
@@ -1700,6 +1719,8 @@
         mix-blend-mode: multiply;
       }
       .binder {
+        container: spread / inline-size;
+        padding-inline: max(0px, (100% - 1100px) / 2);
         height: 100%;
         overflow-y: auto;
         overflow-x: hidden;
@@ -1827,7 +1848,7 @@
       .sheets > .return {
         margin-top: 2cqw;
       }
-      @container (max-width:545px) {
+      @container spread (max-width:545px) {
         .career .booklinks .action {
           font-size: 4.05cqw;
         }
@@ -1945,9 +1966,6 @@
       .career .stat strong:first-child {
         margin-left: 0;
       }
-      .scroll {
-        overflow-anchor: none;
-      }
       .mail {
         transform-origin: 50% 50%;
       }
@@ -2027,7 +2045,7 @@
       .large button img {
         backface-visibility: hidden;
       }
-      @container (max-width:545px) {
+      @container spread (max-width:545px) {
         .allwork .peek {
           display: none;
         }
@@ -2170,6 +2188,14 @@
       .letter-window .letter {
         pointer-events: auto;
       }
+      @media (pointer: coarse) {
+        .booklinks .action::before,
+        .allwork::before {
+          content: "";
+          position: absolute;
+          inset: -14px -5px;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         .letter-window {
           display: contents;
@@ -2179,13 +2205,6 @@
   </head>
   <body>
     <main>
-      <div hidden id="assets">
-        <img src="assets/Rescuebot.jpg" /><img src="assets/Mimir.jpg" /><img
-          src="https://d112y698adiu2z.cloudfront.net/photos/production/software_photos/004/882/912/datas/original.png"
-        /><img
-          src="https://d112y698adiu2z.cloudfront.net/photos/production/software_photos/004/882/896/datas/original.png"
-        />
-      </div>
       <svg width="0" height="0" style="position: absolute" aria-hidden="true">
         <filter id="navy" color-interpolation-filters="sRGB">
           <feColorMatrix type="saturate" values="0" />
@@ -2196,19 +2215,20 @@
           </feComponentTransfer>
         </filter>
       </svg>
-      <div class="scroll" tabindex="0" aria-label="Kevin Li’s portfolio. Scroll to read.">
+      <div class="scroll">
         <div class="desk">
           <div class="intro">
             <div class="stage">
               <button class="mail" data-page="1" aria-label="Open Kevin Li’s letter">
                 <img class="puff p1" src="assets/airmail-cloud.png" alt="" /><img
                   class="balloon etch"
-                  src="https://upload.wikimedia.org/wikipedia/commons/1/15/Montgolfier_1783_LA2-Blitz-0246_blank.jpg"
+                  fetchpriority="high"
+                  src="assets/Montgolfier_1783_LA2-Blitz-0246_blank.jpg"
                   alt=""
                 /><img class="puff p2" src="assets/airmail-cloud.png" alt="" />
                 <span class="stamp"
                   ><img
-                    src="https://upload.wikimedia.org/wikipedia/commons/0/02/Swallow_Illustration.jpg"
+                    src="assets/Swallow_Illustration.jpg"
                     alt=""
                   /><b>AIR MAIL</b></span
                 >
@@ -2253,7 +2273,7 @@
                 <section class="page letter" aria-label="About Kevin">
                   <div class="loc">Orlando, Florida</div>
                   <img
-                    src="https://upload.wikimedia.org/wikipedia/commons/5/55/Black_and_White_Dog_Rose_Drawing.jpg"
+                    src="assets/Black_and_White_Dog_Rose_Drawing.jpg"
                     alt=""
                     class="rose etch"
                     title="Tap to stamp the paper"
@@ -2285,7 +2305,7 @@
                 </section>
               </div>
               <div class="front"><div class="pocket"></div></div>
-              <span class="scrollhint">Scroll to open</span>
+              <span class="scrollhint"><span>Scroll to open</span></span>
             </div>
           </div>
           <section class="work">
@@ -2294,14 +2314,14 @@
             <div class="fan">
               <div class="piece">
                 <button class="print" data-post="0" aria-expanded="false" aria-controls="inside">
-                  <span class="art"><img src="assets/Rescuebot.jpg" alt="Rescuebot" /></span
+                  <span class="art"><img loading="lazy" src="assets/Rescuebot.jpg" alt="Rescuebot" /></span
                   ><span class="caption">Rescuebot</span>
                 </button>
                 <p>A rescue robot that maps unsafe rooms and spots people on video.</p>
               </div>
               <div class="piece">
                 <button class="print" data-post="1" aria-expanded="false" aria-controls="inside">
-                  <span class="art"><img src="assets/Mimir.jpg" alt="Mimir equations" /></span
+                  <span class="art"><img loading="lazy" src="assets/Mimir.jpg" alt="Mimir equations" /></span
                   ><span class="caption">Mimir</span>
                 </button>
                 <p>A math tutor that reads your handwriting and draws the next step.</p>
@@ -2311,9 +2331,9 @@
                   <span class="art"
                     ><img
                       src="https://d112y698adiu2z.cloudfront.net/photos/production/software_photos/004/882/912/datas/original.png"
-                      alt="Fleurish home" /><img
+                      loading="lazy" width="1125" height="2436" alt="Fleurish home" /><img
                       src="https://d112y698adiu2z.cloudfront.net/photos/production/software_photos/004/882/896/datas/original.png"
-                      alt="Fleurish leaderboard" /></span
+                      loading="lazy" width="1125" height="2436" alt="Fleurish leaderboard" /></span
                   ><span class="caption">Fleurish</span>
                 </button>
                 <p>A social app for taking plant photos and sharing them with friends.</p>
@@ -2349,7 +2369,7 @@
                 <button type="button" class="roleDetail">
                   <span class="role">Software Engineer Lead</span><small>Jul 2026 – Present</small
                   ><span class="stat"
-                    >Led a team that built an event check-in site for <strong>300+</strong> members.</span
+                    >Led a team that built a member portal for <strong>300+</strong> members.</span
                   >
                 </button>
               </div>
@@ -2390,7 +2410,7 @@
             </div>
             <img
               class="endart"
-              src="https://upload.wikimedia.org/wikipedia/commons/0/02/Swallow_Illustration.jpg"
+              src="assets/Swallow_Illustration.jpg"
               alt=""
             />
           </footer>
@@ -2405,7 +2425,7 @@
             <h2 id="bookname">All projects</h2>
             <div class="index" data-index="projects">
               <article class="projectRow">
-                <figure class="thumb t0"><img src="assets/Rescuebot.jpg" alt="Rescuebot" /></figure>
+                <figure class="thumb t0"><img loading="lazy" src="assets/Rescuebot.jpg" alt="Rescuebot" /></figure>
                 <div>
                   <small>Search and rescue</small>
                   <h3>Rescuebot</h3>
@@ -2424,7 +2444,7 @@
                 </div>
               </article>
               <article class="projectRow">
-                <figure class="thumb t1"><img src="assets/Mimir.jpg" alt="Mimir" /></figure>
+                <figure class="thumb t1"><img loading="lazy" src="assets/Mimir.jpg" alt="Mimir" /></figure>
                 <div>
                   <small>Math tutor</small>
                   <h3>Mimir</h3>
@@ -2446,9 +2466,11 @@
                 <figure class="thumb t2">
                   <img
                     src="https://d112y698adiu2z.cloudfront.net/photos/production/software_photos/004/882/912/datas/original.png"
+                    loading="lazy"
                     alt="Fleurish"
                   /><img
                     src="https://d112y698adiu2z.cloudfront.net/photos/production/software_photos/004/882/896/datas/original.png"
+                    loading="lazy"
                     alt="Fleurish leaderboard"
                   />
                 </figure>
@@ -2470,7 +2492,7 @@
                 </div>
               </article>
               <article class="projectRow">
-                <figure class="thumb t3"><img src="assets/Crisis-net.png" alt="CrisisNet" /></figure>
+                <figure class="thumb t3"><img loading="lazy" src="assets/Crisis-net.png" alt="CrisisNet" /></figure>
                 <div>
                   <small>Emergency alerts</small>
                   <h3>CrisisNet</h3>
@@ -2489,7 +2511,7 @@
                 </div>
               </article>
               <article class="projectRow">
-                <figure class="thumb t4"><img src="assets/Vigil.png" alt="Vigil" /></figure>
+                <figure class="thumb t4"><img loading="lazy" src="assets/Vigil.png" alt="Vigil" /></figure>
                 <div>
                   <small>Server monitoring</small>
                   <h3>Vigil</h3>
@@ -2508,7 +2530,7 @@
                 </div>
               </article>
               <article class="projectRow">
-                <figure class="thumb t5"><img src="assets/Flashquest.png" alt="FlashQuest" /></figure>
+                <figure class="thumb t5"><img loading="lazy" src="assets/Flashquest.png" alt="FlashQuest" /></figure>
                 <div>
                   <small>Study game</small>
                   <h3>FlashQuest</h3>
@@ -2544,9 +2566,9 @@
                 <small>Jul 2026 – Present</small>
                 <h3>Knights Design Interactive</h3>
                 <em>Software Engineer Lead</em>
-                <p>Led six developers to build a site for club events and member check-ins.</p>
+                <p>Led six developers to build a member portal for the club.</p>
                 <ul>
-                  <li>The site launched in one semester for 300+ members. Active membership grew 35%.</li>
+                  <li>The portal launched in one semester for 300+ members. Active membership grew 35%.</li>
                   <li>Set up automatic backups and cut the number of login and data errors in half.</li>
                   <li>A shared template and rotating reviewers cut code review rounds in half.</li>
                 </ul>
@@ -2603,6 +2625,9 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         mail = $(".mail"),
         back = $(".backmail"),
         pocket = $(".front"),
+        flapHolder = $(".flapholder"),
+        envelopeParts = [back, pocket, flapHolder],
+        scrollHint = $(".scrollhint"),
         flap = $(".flap"),
         letter = $(".letter"),
         letterWindow = $(".letter-window"),
@@ -2616,35 +2641,38 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         },
         u = (x, a, b) => ease((x - a) / (b - a));
       let busy = false;
+      let belowFoldReady = true;
       function render() {
         busy = false;
-        const top = wrap.scrollTop,
-          H = wrap.clientHeight,
+        const top = window.scrollY,
+          H = window.innerHeight,
           p = clamp(top / (intro.offsetHeight - stage.offsetHeight || 1)),
-          phone = desk.offsetWidth < 539;
+          phone = desk.offsetWidth < 546;
         if (reduced.matches) {
+          belowFoldReady = false;
           letter.classList.add("signed");
           [
             mail,
             letter,
             letterWindow,
-            back,
-            pocket,
+            ...envelopeParts,
             flap,
-            $(".flapholder"),
             ...all(".entry,.career .second"),
-            $(".scrollhint"),
+            scrollHint,
             career,
             ...all(".piece"),
           ].forEach((el) => el.removeAttribute("style"));
           letter.inert = mail.inert = false;
           return;
         }
-        letter.classList.toggle("signed", p > 0.79);
         const spin = 0.982 * u(p, 0, 0.28) + (p >= 0.14 ? 0.018 : 0),
           fold = u(p, 0.25, 0.53),
           out = u(p, 0.4, 0.91),
-          gone = u(p, 0.53, 0.96);
+          travel = 15 * fold + (phone ? 210 : 116) * u(p, 0.53, 0.96);
+        // Read the pocket geometry before writing transforms, so clipping doesn't force a style flush.
+        const seam =
+          p >= 0.4 && p < 0.77 ? pocket.offsetTop + pocket.offsetHeight * (1 + travel / 100) - 2 : null;
+        letter.classList.toggle("signed", p > 0.79);
         mail.style.transform =
           "rotate(" +
           -4 * (1 - spin) +
@@ -2655,14 +2683,10 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
           ")";
         mail.style.opacity = spin >= 0.5 ? 0 : 1;
         mail.inert = spin >= 0.5;
-        $(".scrollhint").style.opacity = 1 - u(p, 0, 0.11);
-        const travel = 15 * fold + 116 * gone;
-        // The pocket moves in percentages of its own height. Mask the letter and its shadow at the same seam.
-        if (p >= 0.4 && p < 0.77) {
-          const seam = pocket.offsetTop + pocket.offsetHeight * (1 + travel / 100) - 2;
-          letterWindow.style.clipPath = "inset(-25% -10% calc(100% - " + seam + "px) -10%)";
-        } else letterWindow.style.clipPath = "none";
-        for (let el of [back, pocket, $(".flapholder")]) {
+        scrollHint.style.opacity = 1 - u(p, 0, 0.11);
+        letterWindow.style.clipPath =
+          seam === null ? "none" : "inset(-25% -10% calc(100% - " + seam + "px) -10%)";
+        for (const el of envelopeParts) {
           el.style.opacity = spin < 0.5 ? 0 : 1 - u(p, 0.74, 0.96);
           el.style.transform =
             "translateY(" +
@@ -2674,18 +2698,23 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
             ")";
         }
         flap.style.transform = "rotateX(" + -178 * fold + "deg)";
-        $(".flapholder").style.zIndex = fold < 0.5 ? 4 : 1;
+        flapHolder.style.zIndex = fold < 0.5 ? 4 : 1;
         letter.style.opacity = u(p, 0.4, 0.49);
         letter.inert = p < 0.48;
+        // Keep the letter inside the short pocket until its bottom corners clear the opening.
+        const scale = phone ? 0.8 + 0.09 * out + 0.11 * u(p, 0.75, 0.96) : 0.8 + 0.2 * out;
         letter.style.transform =
           "translateY(" +
-          (12 * (1 - out) - 8 * Math.sin(out * Math.PI)) +
+          ((phone ? 26 : 12) * (1 - out) - 8 * Math.sin(out * Math.PI)) +
           "%) rotate(" +
           1.6 * out +
           "deg) scale(" +
-          (0.8 + 0.2 * out) +
+          scale +
           ")";
-        const y = work.getBoundingClientRect().top - wrap.getBoundingClientRect().top;
+        // Postcards and experience stay at their starting positions throughout the opening.
+        if (p < 1 && belowFoldReady) return;
+        belowFoldReady = p < 1;
+        const y = work.getBoundingClientRect().top;
         const fan = u(1 - y / H, 0.03, 0.75);
         all(".piece").forEach((el, i) => {
           el.style.transform =
@@ -2726,20 +2755,29 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
           requestAnimationFrame(render);
         }
       }
-      wrap.addEventListener("scroll", queue, { passive: true });
-      new ResizeObserver(queue).observe(wrap);
+      window.addEventListener("scroll", queue, { passive: true });
+      window.addEventListener("resize", () => {
+        belowFoldReady = false;
+        queue();
+      });
+      // Set the opening pose before the first paint, after the browser has measured the page.
+      new ResizeObserver(() => {
+        if (!glide && !reduced.matches) {
+          setupGlide();
+          render();
+        } else queue();
+      }).observe(wrap);
       reduced.addEventListener("change", queue);
-      render();
       let glide = null;
       function setupGlide() {
         glide?.destroy();
         glide = null;
         if (reduced.matches || !window.Lenis) return;
         const mainView = archive.hidden;
-        const viewport = mainView ? wrap : binder;
+        const viewport = mainView ? window : binder;
         glide = new Lenis({
           wrapper: viewport,
-          content: mainView ? desk : $(".sheets"),
+          content: mainView ? document.documentElement : $(".sheets"),
           eventsTarget: viewport,
           naiveDimensions: true,
           autoRaf: true,
@@ -2747,11 +2785,6 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
           stopInertiaOnNavigate: true,
           smoothWheel: true,
           syncTouch: false,
-          virtualScroll: ({ event, deltaY }) => {
-            if (!mainView || event.type !== "wheel") return true;
-            const edge = viewport.scrollHeight - viewport.clientHeight;
-            return !((deltaY < 0 && viewport.scrollTop <= 0) || (deltaY > 0 && viewport.scrollTop >= edge));
-          },
         });
         if (mainView) glide.on("scroll", queue);
       }
@@ -2763,7 +2796,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
           glide.reset();
           glide.resize();
           glide.scrollTo(y, options);
-        } else wrap.scrollTo({ top: y, behavior: "instant" });
+        } else window.scrollTo({ top: y, behavior: "instant" });
       }
       function openLetter() {
         if (reduced.matches) {
@@ -2792,11 +2825,11 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         glide?.destroy();
         glide = null;
       });
-      window.addEventListener("pageshow", () => {
-        if (!glide) setupGlide();
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted && !glide) setupGlide();
       });
       function pos(el) {
-        return el.getBoundingClientRect().top - wrap.getBoundingClientRect().top + wrap.scrollTop;
+        return el.getBoundingClientRect().top + window.scrollY;
       }
       mail.onclick = (e) => {
         if (e.target.closest(".stamp")) {
@@ -2810,7 +2843,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       let count = 0;
       function ink(x, y) {
         const tag = document.createElement("span"),
-          b = desk.getBoundingClientRect(),
+          b = wrap.getBoundingClientRect(),
           kind = count++ % 3;
         tag.className = "inkmark";
         tag.setAttribute("aria-hidden", "true");
@@ -2825,7 +2858,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
           '<svg viewBox="0 0 100 100"><g fill="none" stroke="currentColor"><circle cx="50" cy="50" r="45" stroke-width="3"/><circle cx="50" cy="50" r="39" stroke-width="2" stroke-dasharray="3 2"/></g>' +
           arts[kind] +
           "</svg>";
-        desk.append(tag);
+        wrap.append(tag);
         if (all(".inkmark").length > 10) $(".inkmark").remove();
         setTimeout(() => {
           if (!tag.isConnected) return;
@@ -2835,20 +2868,27 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
               () => tag.remove();
         }, 3000);
       }
-      desk.addEventListener("click", (e) => {
+      wrap.addEventListener("click", (e) => {
         if (e.target.closest("a,button,#inside,.entry,.sign,.address") || getSelection().toString()) return;
         ink(e.clientX, e.clientY);
       });
       const glideTime = (duration) => ({ duration, easing: (t) => 1 - Math.pow(1 - t, 3) });
-      const peek = document.createElement("span");
-      peek.className = "peek";
-      peek.setAttribute("aria-hidden", "true");
-      for (const th of all(".projectRow .thumb").slice(3)) {
-        const im = th.querySelector("img").cloneNode();
-        im.alt = "";
-        peek.append(im);
-      }
-      $(".allwork").append(peek);
+      // Keep the three large archive previews out of the initial envelope load.
+      const previews = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        previews.disconnect();
+        const peek = document.createElement("span");
+        peek.className = "peek";
+        peek.setAttribute("aria-hidden", "true");
+        for (const th of all(".projectRow .thumb").slice(3)) {
+          const im = th.querySelector("img").cloneNode();
+          im.loading = "eager";
+          im.alt = "";
+          peek.append(im);
+        }
+        $(".allwork").append(peek);
+      });
+      previews.observe(work);
       const sheets = $(".sheets");
       const easeOut = "cubic-bezier(.19,.78,.24,1)";
       function settle(el, frames, ms, delay = 0) {
@@ -2894,7 +2934,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
             ? Math.max(
                 work.offsetTop - 10,
                 pos(target.closest(".piece")) -
-                  (wrap.clientHeight - target.closest(".piece").offsetHeight) / 2,
+                  (window.innerHeight - target.closest(".piece").offsetHeight) / 2,
               )
             : work.offsetTop - 12;
         const finish = () => {
@@ -2932,7 +2972,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         inside.style.setProperty("--from", desk.offsetWidth < 546 ? "50%" : 14 + 36 * i + "%");
         $(".shut").focus({ preventScroll: true });
         const goal =
-          inside.offsetTop + work.offsetTop - Math.max(10, (wrap.clientHeight - inside.offsetHeight) / 2);
+          inside.offsetTop + work.offsetTop - Math.max(10, (window.innerHeight - inside.offsetHeight) / 2);
         go(goal, glideTime(0.68));
         settle(
           inside,
@@ -2988,7 +3028,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
       ];
       const buttons = all(".print"),
         inside = $("#inside"),
-        pics = all("#assets img");
+        pics = all(".print .art img");
       let active = -1;
       function display(i) {
         closingCard?.cancel();
@@ -3108,7 +3148,6 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
         returns = all(".return");
       let source = null,
         fx;
-      setupGlide();
       function showIndex(btn) {
         stopOpening();
         fx?.cancel();
