@@ -45,7 +45,24 @@ function attachInteractions() {
   let frame = 0;
   let belowFoldReady = true;
   let lastOpening = -1;
-  function render() {
+  let swiping = false;
+  let lastSample = 0;
+
+  // Finger scrolling can arrive in large, uneven steps. Interpolate only the
+  // envelope pose between samples, never the browser's scroll position.
+  function swipePose(target, now) {
+    const delta = target - lastOpening;
+    if (Math.abs(delta) < 0.0005) return target;
+    // A brief low-pass filter fills the gaps between touch events. Bound a
+    // single frame to 1/30 of the opening even after a long main-thread stall.
+    const elapsed = Math.max(0, Math.min(now - lastSample, 1000 / 60));
+    const step = delta * (1 - Math.exp(-elapsed / 38));
+    const limit = elapsed / 500;
+    queue();
+    return lastOpening + Math.max(-limit, Math.min(limit, step));
+  }
+
+  function render(now = performance.now()) {
     frame = 0;
     if (reduced.matches) {
       lastOpening = -1;
@@ -68,8 +85,12 @@ function attachInteractions() {
     }
     const top = window.scrollY,
       H = stage.offsetHeight,
-      p = clamp(top / (intro.offsetHeight - H || 1)),
+      height = intro.offsetHeight,
+      p = clamp(top / (height - H || 1)),
       phone = desk.offsetWidth < 546;
+    const pose = swiping && lastOpening >= 0 && top < height ? swipePose(p, now) : p;
+    if (pose === p) swiping = false;
+    lastSample = now;
 
     // Measure the whole spread before writing any transforms. An expanded
     // project or role can move the following rows while the page is scrolling.
@@ -79,16 +100,18 @@ function attachInteractions() {
     const rowOffsets = updateSpread
       ? entries.map(row => row.offsetTop + (row.offsetParent === right ? right.offsetTop : 0))
       : [];
-    if (p !== lastOpening) {
-      renderOpening(p, phone);
-      lastOpening = p;
+    if (pose !== lastOpening) {
+      renderOpening(pose, phone);
+      lastOpening = pose;
     }
     belowFoldReady = p < 1;
     if (updateSpread) renderSpread(phone, H, workTop - top, careerTop - top, rowOffsets);
   }
 
   function renderOpening(p, phone) {
-    const spin = 0.982 * u(p, 0, 0.28) + (p >= 0.14 ? 0.018 : 0),
+    // Leave a thin paper edge if a slow swipe stops exactly halfway through the turn.
+    const edgeAngle = 89.35;
+    const spin = u(p, 0, 0.28),
       fold = u(p, 0.25, 0.53),
       out = u(p, 0.4, 0.91),
       travel = 15 * fold + (phone ? 210 : 116) * u(p, 0.53, 0.96);
@@ -100,12 +123,12 @@ function attachInteractions() {
       "rotate(" +
       -4 * (1 - spin) +
       "deg) rotateY(" +
-      -180 * Math.min(0.5, spin) +
+      -Math.min(edgeAngle, 180 * spin) +
       "deg) scale(" +
       (1 - 0.07 * Math.sin(spin * Math.PI)) +
       ")";
     mail.style.opacity = spin >= 0.5 ? 0 : 1;
-    mail.inert = spin >= 0.5;
+    if (mail.inert !== (spin >= 0.5)) mail.inert = spin >= 0.5;
     scrollHint.style.opacity = 1 - u(p, 0, 0.11);
     letterWindow.style.clipPath =
       seam === null ? "none" : "inset(-25% -10% calc(100% - " + seam + "px) -10%)";
@@ -115,7 +138,7 @@ function attachInteractions() {
         "translateY(" +
         travel +
         "%) rotateY(" +
-        180 * Math.min(0.5, 1 - spin) +
+        Math.min(edgeAngle, 180 * (1 - spin)) +
         "deg) scale(" +
         (1 - 0.07 * Math.sin(spin * Math.PI)) +
         ")";
@@ -123,7 +146,7 @@ function attachInteractions() {
     flap.style.transform = "rotateX(" + -178 * fold + "deg)";
     flapHolder.style.zIndex = fold < 0.5 ? 4 : 1;
     letter.style.opacity = u(p, 0.4, 0.49);
-    letter.inert = p < 0.48;
+    if (letter.inert !== (p < 0.48)) letter.inert = p < 0.48;
     // Keep the letter inside the short pocket until its bottom corners clear the opening.
     const scale = phone ? 0.8 + 0.09 * out + 0.11 * u(p, 0.75, 0.96) : 0.8 + 0.2 * out;
     letter.style.transform =
@@ -173,8 +196,14 @@ function attachInteractions() {
     if (!signal.aborted && !frame) frame = requestAnimationFrame(render);
   }
   listen(window, "scroll", queue, { passive: true });
+  listen(document, "touchmove", () => {
+    swiping = touch.matches && !reduced.matches;
+  }, { passive: true });
+  let lastWidth = window.innerWidth;
   listen(window, "resize", () => {
-    lastOpening = -1;
+    // Safari resizes its viewport as the address bar slides out of the way.
+    if (!touch.matches || lastWidth !== window.innerWidth) lastOpening = -1;
+    lastWidth = window.innerWidth;
     belowFoldReady = false;
     queue();
   });
@@ -211,6 +240,7 @@ function attachInteractions() {
     glide?.reset();
   }
   function go(y, options = {}) {
+    swiping = false;
     stopOpening();
     if (glide && archive.hidden) {
       glide.resize();

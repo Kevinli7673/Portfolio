@@ -96,6 +96,39 @@ test("archive previews wait until the project section approaches", async ({ page
 
 test.describe("iPhone 13 Pro Max viewport", () => {
   test.use({ viewport: { width: 428, height: 746 }, deviceScaleFactor: 3 });
+  test("a fast swipe shows intermediate poses on both sides of the flip", async ({ page }) => {
+    test.skip(test.info().project.name !== "phone", "Phone only");
+    await expect(page.locator(".stage")).toHaveCSS("transform", "none");
+    // Send a single large movement that would otherwise skip the entire turn.
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 210, y: 640 }] });
+    const poses = await page.evaluateHandle(() => {
+      const mail = document.querySelector<HTMLElement>(".mail")!;
+      const pocket = document.querySelector<HTMLElement>(".front")!;
+      const angles: number[] = [];
+      function sample() {
+        const front = getComputedStyle(mail).opacity === "1";
+        const m = new DOMMatrix(getComputedStyle(front ? mail : pocket).transform);
+        const angle = Math.atan2(Math.abs(m.m13), Math.hypot(m.m11, m.m12)) * 180 / Math.PI;
+        angles.push(front ? angle : 180 - angle);
+        if (angles.at(-1)! < 179 && angles.length < 120) requestAnimationFrame(sample);
+      }
+      sample();
+      return angles;
+    });
+    await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 210, y: 415 }] });
+    await expect.poll(() => poses.evaluate(angles => angles.at(-1))).toBeGreaterThan(179);
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await session.detach();
+    const angles = await poses.jsonValue();
+    await poses.dispose();
+    expect(angles.some(angle => angle > 5 && angle < 85)).toBe(true);
+    expect(angles.some(angle => angle > 95 && angle < 175)).toBe(true);
+    for (let i = 1; i < angles.length; i++) {
+      expect(Math.abs(angles[i] - angles[i - 1])).toBeLessThan(35);
+    }
+  });
+
   test("a swipe interrupts the timed opening and returns to the envelope", async ({ page }) => {
     test.skip(test.info().project.name !== "phone", "Phone only");
     await expect(page.locator(".scroll")).toHaveCSS("background-image", /airmail-paper/);
