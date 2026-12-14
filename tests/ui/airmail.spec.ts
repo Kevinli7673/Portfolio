@@ -96,6 +96,54 @@ test("archive previews wait until the project section approaches", async ({ page
 
 test.describe("iPhone 13 Pro Max viewport", () => {
   test.use({ viewport: { width: 428, height: 746 }, deviceScaleFactor: 3 });
+  test("postcards and roles stay settled when scrolling back up", async ({ page }) => {
+    test.skip(test.info().project.name !== "phone", "Phone only");
+    const postcard = page.locator(".piece").first();
+    const role = page.locator(".career .entry").first();
+    await frame(page, ".work");
+    await expect(postcard).toBeInViewport();
+    await expect(postcard).toHaveCSS("transform", "none");
+    await frame(page, ".career");
+    await expect(role).toBeInViewport();
+    await expect(role).toHaveCSS("opacity", "1");
+
+    await frame(page, ".work");
+    await expect(role).toHaveCSS("opacity", "1");
+    await frame(page, 1);
+    await expect(postcard).toHaveCSS("transform", "none");
+    await frame(page, ".career");
+    expect(await role.evaluate(el => el.getAnimations().length)).toBe(0);
+  });
+
+  test("momentum from below the letter cannot skip the closing flap", async ({ page }) => {
+    test.skip(test.info().project.name !== "phone", "Phone only");
+    await frame(page, 1.5);
+    await expect(page.locator(".letter")).toHaveCSS("opacity", "1");
+    const angles = await page.evaluate(async () => {
+      const flap = document.querySelector(".flap")!;
+      const next = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      // Replay uneven scroll updates without depending on the host's fling velocity.
+      document.dispatchEvent(new Event("touchmove"));
+      window.dispatchEvent(new Event("scroll"));
+      await next();
+      window.scrollTo(0, 0);
+      const samples = [];
+      for (let i = 0; i < 120; i++) {
+        await next();
+        const m = new DOMMatrix(getComputedStyle(flap).transform);
+        const angle = Math.abs(Math.atan2(m.m23, m.m22)) * 180 / Math.PI;
+        samples.push(angle);
+        if (angle === 0) break;
+      }
+      return samples;
+    });
+    expect(angles[0]).toBeGreaterThan(175);
+    expect(angles.at(-1)).toBe(0);
+    for (let i = 1; i < angles.length; i++) {
+      expect(Math.abs(angles[i] - angles[i - 1])).toBeLessThan(22);
+    }
+  });
+
   test("a fast swipe shows intermediate poses on both sides of the flip", async ({ page }) => {
     test.skip(test.info().project.name !== "phone", "Phone only");
     await expect(page.locator(".stage")).toHaveCSS("transform", "none");

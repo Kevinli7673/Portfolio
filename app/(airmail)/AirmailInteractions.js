@@ -35,6 +35,7 @@ function attachInteractions() {
     entries = all(".entry"),
     right = career.querySelector(".second"),
     touch = matchMedia("(pointer: coarse)"),
+    compactTouch = matchMedia("(pointer: coarse) and (max-width: 545px)"),
     reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (x) => Math.min(1, Math.max(0, x)),
     ease = (x) => {
@@ -46,6 +47,7 @@ function attachInteractions() {
   let belowFoldReady = true;
   let lastOpening = -1;
   let swiping = false;
+  let scrollEnded = false;
   let lastSample = 0;
 
   // Finger scrolling can arrive in large, uneven steps. Interpolate only the
@@ -53,11 +55,11 @@ function attachInteractions() {
   function swipePose(target, now) {
     const delta = target - lastOpening;
     if (Math.abs(delta) < 0.0005) return target;
-    // A brief low-pass filter fills the gaps between touch events. Bound a
-    // single frame to 1/30 of the opening even after a long main-thread stall.
+    // Limit the step even after a stall. Give the pocket more time to slide
+    // back over the letter when a flick carries the page all the way up.
     const elapsed = Math.max(0, Math.min(now - lastSample, 1000 / 60));
     const step = delta * (1 - Math.exp(-elapsed / 38));
-    const limit = elapsed / 500;
+    const limit = elapsed / (delta < 0 ? 800 : 500);
     queue();
     return lastOpening + Math.max(-limit, Math.min(limit, step));
   }
@@ -89,12 +91,13 @@ function attachInteractions() {
       p = clamp(top / (height - H || 1)),
       phone = desk.offsetWidth < 546;
     const pose = swiping && lastOpening >= 0 && top < height ? swipePose(p, now) : p;
-    if (pose === p) swiping = false;
+    // Momentum can start several screens below the envelope, where p stays 1.
+    if (pose === p && (scrollEnded || p === 0)) swiping = false;
     lastSample = now;
 
     // Measure the whole spread before writing any transforms. An expanded
     // project or role can move the following rows while the page is scrolling.
-    const updateSpread = p === 1 || !belowFoldReady;
+    const updateSpread = !compactTouch.matches && (p === 1 || !belowFoldReady);
     const workTop = updateSpread ? work.offsetTop : 0;
     const careerTop = updateSpread ? career.offsetTop : 0;
     const rowOffsets = updateSpread
@@ -198,7 +201,12 @@ function attachInteractions() {
   listen(window, "scroll", queue, { passive: true });
   listen(document, "touchmove", () => {
     swiping = touch.matches && !reduced.matches;
+    scrollEnded = false;
   }, { passive: true });
+  listen(window, "scrollend", () => {
+    scrollEnded = true;
+    if (swiping) queue();
+  });
   let lastWidth = window.innerWidth;
   listen(window, "resize", () => {
     // Safari resizes its viewport as the address bar slides out of the way.
@@ -209,7 +217,6 @@ function attachInteractions() {
   });
   const resize = new ResizeObserver(queue);
   resize.observe(wrap);
-  listen(reduced, "change", queue);
   let glide = null;
   let navigationFrame = 0;
   function setupGlide() {
@@ -253,9 +260,15 @@ function attachInteractions() {
     }
     // Only scripted navigation needs a frame loop on touch screens.
     const from = window.scrollY;
-    const started = performance.now();
+    let previous = performance.now();
+    let elapsed = 0;
     const step = (now) => {
-      const t = clamp((now - started) / (options.duration * 1000));
+      // Soften occasional stalls during the close, but keep the return
+      // within 1.5x its duration even on a consistently slow device.
+      const dt = Math.max(0, now - previous);
+      elapsed += y === 0 ? Math.max(dt / 1.5, Math.min(dt, 50)) : dt;
+      previous = now;
+      const t = clamp(elapsed / (options.duration * 1000));
       window.scrollTo({ top: from + (y - from) * options.easing(t), behavior: "instant" });
       navigationFrame = t < 1 ? requestAnimationFrame(step) : 0;
     };
@@ -304,7 +317,16 @@ function attachInteractions() {
     openLetter();
   };
   $(".sign button").onclick = () => go(pos(work) - 12, glideTime(0.85));
-  $(".again").onclick = () => go(0, { duration: 1.65, easing: ease });
+  $(".again").onclick = () => {
+    // Reserve time for the close regardless of how far the footer is from the letter.
+    const introFraction = clamp((intro.offsetHeight - stage.offsetHeight) / (window.scrollY || 1));
+    go(0, {
+      duration: 2.45,
+      easing: (t) => t < 0.45
+        ? (1 - introFraction) * ease(t / 0.45)
+        : 1 - introFraction * ease((1 - t) / 0.55),
+    });
+  };
   let count = 0;
   function ink(x, y) {
     const tag = document.createElement("span"),
@@ -367,6 +389,55 @@ function attachInteractions() {
     if (reduced.matches) return;
     return el.animate(frames, { duration: ms, delay, easing: easeOut, fill: "backwards" });
   }
+  // On phones, let each item settle once independently of touch event timing.
+  // Keep the notebook stationary and the text readable on the way back up.
+  const pending = new Map();
+  const entrances = new Set();
+  const reveals = new IntersectionObserver((changes) => {
+    if (signal.aborted || !compactTouch.matches || reduced.matches) return;
+    for (const { target, isIntersecting, boundingClientRect } of changes) {
+      // A restored scroll position or a fast jump can skip an item entirely.
+      if ((!isIntersecting && boundingClientRect.bottom > 0) || !pending.has(target)) continue;
+      reveals.unobserve(target);
+      const from = pending.get(target);
+      pending.delete(target);
+      target.removeAttribute("style");
+      if (boundingClientRect.top <= 0) continue;
+      const animation = settle(target, [from, { opacity: 1, transform: "none" }], 420);
+      entrances.add(animation);
+      animation.onfinish = () => entrances.delete(animation);
+    }
+  }, { rootMargin: "0px 0px 24px" });
+  function stopReveals() {
+    reveals.disconnect();
+    for (const el of pending.keys()) el.removeAttribute("style");
+    pending.clear();
+    for (const animation of entrances) animation.cancel();
+    entrances.clear();
+  }
+  function syncReveals(event) {
+    stopReveals();
+    if (event) {
+      belowFoldReady = false;
+      queue();
+    }
+    if (!compactTouch.matches || reduced.matches) return;
+    for (const el of [career, right, ...pieces, ...entries]) el.removeAttribute("style");
+    pieces.forEach((el, index) => {
+      const side = index % 2 ? -1 : 1;
+      pending.set(el, { transform: `translate(${side * 16}px, 12px) rotate(${side * 2}deg)` });
+    });
+    for (const el of [career.querySelector("h2"), ...entries]) {
+      pending.set(el, { opacity: 0.55, transform: "translateY(12px)" });
+    }
+    for (const [el, from] of pending) {
+      Object.assign(el.style, from);
+      reveals.observe(el);
+    }
+  }
+  listen(compactTouch, "change", syncReveals);
+  listen(reduced, "change", syncReveals);
+  syncReveals();
   function changePhoto(button, update) {
     if (reduced.matches) {
       update();
@@ -711,6 +782,7 @@ function attachInteractions() {
     cancelAnimationFrame(frame);
     resize.disconnect();
     previews.disconnect();
+    stopReveals();
     glide?.destroy();
     fx?.cancel();
     closingCard?.cancel();
