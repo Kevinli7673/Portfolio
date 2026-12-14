@@ -64,6 +64,9 @@ test("paper and the opening scene fill the viewport without a second scrollbar",
 });
 
 test("stamp leaves an ink mark without opening the letter", async ({ page }) => {
+  // Retrying a click on the moving stamp can make Playwright scroll it to the top.
+  await expect(page.locator(".stage")).toHaveCSS("transform", "none");
+  await expect(page.locator(".stamp")).toBeInViewport({ ratio: 1 });
   await activate(page.locator(".stamp"));
   await expect(page.locator(".inkmark")).toBeVisible({ timeout: 1500 });
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
