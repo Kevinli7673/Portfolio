@@ -31,6 +31,10 @@ function attachInteractions() {
     letterWindow = $(".letter-window"),
     work = $(".work"),
     career = $(".career"),
+    pieces = all(".piece"),
+    entries = all(".entry"),
+    right = career.querySelector(".second"),
+    touch = matchMedia("(pointer: coarse)"),
     reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (x) => Math.min(1, Math.max(0, x)),
     ease = (x) => {
@@ -40,13 +44,11 @@ function attachInteractions() {
     u = (x, a, b) => ease((x - a) / (b - a));
   let frame = 0;
   let belowFoldReady = true;
+  let lastOpening = -1;
   function render() {
     frame = 0;
-    const top = window.scrollY,
-      H = window.innerHeight,
-      p = clamp(top / (intro.offsetHeight - stage.offsetHeight || 1)),
-      phone = desk.offsetWidth < 546;
     if (reduced.matches) {
+      lastOpening = -1;
       belowFoldReady = false;
       letter.classList.add("signed");
       [
@@ -55,14 +57,37 @@ function attachInteractions() {
         letterWindow,
         ...envelopeParts,
         flap,
-        ...all(".entry,.career .second"),
+        ...entries,
+        right,
         scrollHint,
         career,
-        ...all(".piece"),
+        ...pieces,
       ].forEach((el) => el.removeAttribute("style"));
       letter.inert = mail.inert = false;
       return;
     }
+    const top = window.scrollY,
+      H = stage.offsetHeight,
+      p = clamp(top / (intro.offsetHeight - H || 1)),
+      phone = desk.offsetWidth < 546;
+
+    // Measure the whole spread before writing any transforms. An expanded
+    // project or role can move the following rows while the page is scrolling.
+    const updateSpread = p === 1 || !belowFoldReady;
+    const workTop = updateSpread ? work.offsetTop : 0;
+    const careerTop = updateSpread ? career.offsetTop : 0;
+    const rowOffsets = updateSpread
+      ? entries.map(row => row.offsetTop + (row.offsetParent === right ? right.offsetTop : 0))
+      : [];
+    if (p !== lastOpening) {
+      renderOpening(p, phone);
+      lastOpening = p;
+    }
+    belowFoldReady = p < 1;
+    if (updateSpread) renderSpread(phone, H, workTop - top, careerTop - top, rowOffsets);
+  }
+
+  function renderOpening(p, phone) {
     const spin = 0.982 * u(p, 0, 0.28) + (p >= 0.14 ? 0.018 : 0),
       fold = u(p, 0.25, 0.53),
       out = u(p, 0.4, 0.91),
@@ -109,12 +134,11 @@ function attachInteractions() {
       "deg) scale(" +
       scale +
       ")";
-    // Postcards and experience stay at their starting positions throughout the opening.
-    if (p < 1 && belowFoldReady) return;
-    belowFoldReady = p < 1;
-    const y = work.getBoundingClientRect().top;
-    const fan = u(1 - y / H, 0.03, 0.75);
-    all(".piece").forEach((el, i) => {
+  }
+
+  function renderSpread(phone, H, workY, careerY, rowOffsets) {
+    const fan = u(1 - workY / H, 0.03, 0.75);
+    pieces.forEach((el, i) => {
       el.style.transform =
         "translate(" +
         (phone ? (i % 2 ? -1 : 1) * 13 * (1 - fan) : (1 - i) * 68 * (1 - fan)) +
@@ -124,7 +148,7 @@ function attachInteractions() {
         (1 - i) * 7 * (1 - fan) +
         "deg)";
     });
-    const view = (career.offsetTop - top) / H,
+    const view = careerY / H,
       open = u(1 - view, 0.02, 0.69);
     career.style.transform =
       "perspective(1100px) rotateX(" +
@@ -136,11 +160,9 @@ function attachInteractions() {
       ")";
     career.style.setProperty("--ribbon", u(1 - view, 0.14, 0.53));
     career.style.setProperty("--pen", u(1 - view, 0.12, 0.5));
-    const right = career.querySelector(".second");
     right.style.transform = phone ? "none" : "perspective(1000px) rotateY(" + -62 * (1 - open) + "deg)";
-    for (const [i, row] of all(".entry").entries()) {
-      const dist =
-        career.offsetTop + row.offsetTop + (row.offsetParent === right ? right.offsetTop : 0) - top;
+    for (const [i, row] of entries.entries()) {
+      const dist = careerY + rowOffsets[i];
       const v = u(1 - dist / H, -0.03, 0.21 + (i % 2) * 0.06);
       row.style.opacity = 0.18 + 0.82 * v;
       row.style.transform =
@@ -152,24 +174,22 @@ function attachInteractions() {
   }
   listen(window, "scroll", queue, { passive: true });
   listen(window, "resize", () => {
+    lastOpening = -1;
     belowFoldReady = false;
     queue();
   });
-  // Measure the opening pose once layout is ready.
-  const resize = new ResizeObserver(() => {
-    if (signal.aborted) return;
-    if (!glide && !reduced.matches) {
-      setupGlide();
-      render();
-    } else queue();
-  });
+  const resize = new ResizeObserver(queue);
   resize.observe(wrap);
   listen(reduced, "change", queue);
   let glide = null;
+  let navigationFrame = 0;
   function setupGlide() {
+    stopOpening();
     glide?.destroy();
     glide = null;
-    if (reduced.matches) return;
+    // Lenis installs a non-passive touchmove handler even with syncTouch
+    // disabled. Leave touch scrolling and momentum entirely to the browser.
+    if (reduced.matches || touch.matches) return;
     const mainView = archive.hidden;
     const viewport = mainView ? window : binder;
     glide = new Lenis({
@@ -186,14 +206,30 @@ function attachInteractions() {
     if (mainView) glide.on("scroll", queue);
   }
   function stopOpening() {
+    cancelAnimationFrame(navigationFrame);
+    navigationFrame = 0;
     glide?.reset();
   }
   function go(y, options = {}) {
+    stopOpening();
     if (glide && archive.hidden) {
-      glide.reset();
       glide.resize();
       glide.scrollTo(y, options);
-    } else window.scrollTo({ top: y, behavior: "instant" });
+      return;
+    }
+    if (reduced.matches || !options.duration) {
+      window.scrollTo({ top: y, behavior: "instant" });
+      return;
+    }
+    // Only scripted navigation needs a frame loop on touch screens.
+    const from = window.scrollY;
+    const started = performance.now();
+    const step = (now) => {
+      const t = clamp((now - started) / (options.duration * 1000));
+      window.scrollTo({ top: from + (y - from) * options.easing(t), behavior: "instant" });
+      navigationFrame = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    navigationFrame = requestAnimationFrame(step);
   }
   function openLetter() {
     if (reduced.matches) {
@@ -218,7 +254,9 @@ function attachInteractions() {
   for (const ev of ["touchstart", "pointerdown"])
     listen(document, ev, stopOpening, { passive: true });
   listen(reduced, "change", setupGlide);
+  listen(touch, "change", setupGlide);
   listen(window, "pagehide", () => {
+    stopOpening();
     glide?.destroy();
     glide = null;
   });
@@ -271,8 +309,9 @@ function attachInteractions() {
   });
   const glideTime = (duration) => ({ duration, easing: (t) => 1 - Math.pow(1 - t, 3) });
   // Keep the three large archive previews out of the initial envelope load.
+  const previewLayout = matchMedia("(hover: hover) and (min-width: 546px)");
   const previews = new IntersectionObserver(([entry]) => {
-    if (signal.aborted || !entry.isIntersecting) return;
+    if (signal.aborted || !previewLayout.matches || !entry.isIntersecting || $(".allwork .peek")) return;
     previews.disconnect();
     const peek = document.createElement("span");
     peek.className = "peek";
@@ -285,7 +324,13 @@ function attachInteractions() {
     }
     $(".allwork").append(peek);
   });
-  previews.observe(work);
+  // The preview fan is hidden on narrow layouts and on devices without hover.
+  function syncPreviews() {
+    if (previewLayout.matches && !$(".allwork .peek")) previews.observe(work);
+    else previews.disconnect();
+  }
+  listen(previewLayout, "change", syncPreviews);
+  syncPreviews();
   const sheets = $(".sheets");
   const easeOut = "cubic-bezier(.19,.78,.24,1)";
   function settle(el, frames, ms, delay = 0) {
@@ -627,8 +672,12 @@ function attachInteractions() {
     }
   });
 
+  setupGlide();
+  render();
+
   return () => {
     controller.abort();
+    stopOpening();
     cancelAnimationFrame(frame);
     resize.disconnect();
     previews.disconnect();

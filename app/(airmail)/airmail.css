@@ -74,10 +74,11 @@ button:focus-visible {
   outline-offset: 4px;
 }
 .scroll {
+  --scene-height: 100dvh;
   position: relative;
   isolation: isolate;
   overflow: clip;
-  min-height: 100dvh;
+  min-height: var(--scene-height);
   background: #e2d6c0;
   background-image:
     linear-gradient(130deg, #f8ecd690, #b1926a16 70%),
@@ -848,7 +849,7 @@ nav :hover:after,
   opacity: 0.22;
 }
 .intro {
-  height: calc(100dvh + 88cqw);
+  height: calc(var(--scene-height) + 88cqw);
   position: relative;
   z-index: 1;
 }
@@ -857,7 +858,7 @@ nav :hover:after,
   width: min(100%, 137svh);
   margin-inline: auto;
   --mail-top: calc(50% - 28cqw);
-  height: 100dvh;
+  height: var(--scene-height);
   position: sticky;
   top: 0;
   isolation: isolate;
@@ -924,7 +925,7 @@ nav :hover:after,
 }
 .scrollhint {
   position: absolute;
-  bottom: max(3dvh, env(safe-area-inset-bottom));
+  bottom: max(3svh, env(safe-area-inset-bottom));
   font: 2.5cqw var(--hand);
   animation: nod 2.4s ease-in-out infinite;
   pointer-events: none;
@@ -1255,7 +1256,7 @@ footer {
 }
 @container spread (max-width:545px) {
   .intro {
-    height: calc(100dvh + min(145cqw, 105svh));
+    height: calc(var(--scene-height) + min(145cqw, 105svh));
   }
   .stage {
     /* Keep every layer proportional when the mobile browser bars move. */
@@ -1457,7 +1458,7 @@ footer {
 }
 @container spread (max-width:545px) {
   .scrollhint {
-    bottom: max(3dvh, calc(50% - var(--mail-height) / 2 - 14cqw), env(safe-area-inset-bottom));
+    bottom: max(3svh, calc(50% - var(--mail-height) / 2 - 14cqw), env(safe-area-inset-bottom));
     font-size: 4.7cqw;
   }
 }
@@ -2143,6 +2144,11 @@ footer {
   pointer-events: none;
 }
 @media (pointer: coarse) {
+  /* Keep the sticky scene still when the browser toolbar retracts during a swipe. */
+  .scroll {
+    --scene-height: 100svh;
+    background-size: auto, 229px 220px;
+  }
   .shut:before {
     position: absolute;
     content: "";
@@ -2154,6 +2160,36 @@ footer {
   .shut,
   .again {
     touch-action: manipulation;
+  }
+}
+/* High-density touch screens: bake the grain and fine diagonal lines into
+   one tile, and paint the shading behind the content instead of blurring
+   and blending layers as tall as the entire document. */
+@media (pointer: coarse) and (min-resolution: 2dppx) {
+  main {
+    --paper-grain: url("../../assets/airmail-paper.png");
+  }
+  .scroll {
+    background-image:
+      var(--paper-grain),
+      linear-gradient(134deg, transparent 55%, #64462112 59% 69%, transparent 73%, #64462111 77%),
+      linear-gradient(130deg, #f8ecd690, #b1926a16 70%);
+    background-size: auto;
+  }
+  .scroll::before,
+  .scroll::after {
+    content: none;
+  }
+  .mail::after,
+  .page::after,
+  .archive::after,
+  .print::after {
+    background-image: var(--paper-grain);
+    opacity: 1;
+    mix-blend-mode: normal;
+  }
+  .print::after {
+    opacity: 0.55;
   }
 }
 .letter-window {
