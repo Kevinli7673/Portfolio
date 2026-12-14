@@ -2162,19 +2162,25 @@ footer {
     touch-action: manipulation;
   }
 }
-/* High-density touch screens: bake the grain and fine diagonal lines into
-   one tile, and paint the shading behind the content instead of blurring
-   and blending layers as tall as the entire document. */
+/* On high-density touch screens use one paper tile over a warm base.
+   This avoids repainting page-sized gradients during the sticky turn. */
 @media (pointer: coarse) and (min-resolution: 2dppx) {
   main {
     --paper-grain: url("../../assets/airmail-paper.png");
   }
   .scroll {
-    background-image:
-      var(--paper-grain),
-      linear-gradient(134deg, transparent 55%, #64462112 59% 69%, transparent 73%, #64462111 77%),
-      linear-gradient(130deg, #f8ecd690, #b1926a16 70%);
-    background-size: auto;
+    background: #e9ddc7 var(--paper-grain);
+  }
+  /* The grain is noise. Skip smoothing its pixels at 2x and 3x, but keep
+     normal interpolation for the illustrations and project photos. */
+  .scroll,
+  .stage .letter,
+  .stage .mail::after {
+    image-rendering: pixelated;
+  }
+  .desk,
+  .stage .letter > * {
+    image-rendering: auto;
   }
   .scroll::before,
   .scroll::after {
@@ -2190,6 +2196,34 @@ footer {
   }
   .print::after {
     opacity: 0.55;
+  }
+  /* Reuse the shadow edges during the turn. The 128px tiles have a 32px
+     margin on each side, leaving the middle of each sheet unpainted. */
+  .stage .mail,
+  .stage .letter {
+    box-shadow: none;
+    border-image: url("../../assets/airmail-letter-shadow.png") 32 / 4cqw / 4cqw;
+  }
+  .stage .mail {
+    border-image-source: url("../../assets/airmail-envelope-shadow.png");
+  }
+  .stage .mail:not(:focus-visible) {
+    outline: 0.48cqw solid var(--paper);
+    outline-offset: -0.48cqw;
+  }
+  .stage .mail[inert] :is(.balloon, .puff),
+  .stage .mail[inert] ~ .scrollhint {
+    animation-play-state: paused;
+  }
+  /* Paint the grain with the sheet and limit the fold to its 1.9% band. */
+  .stage .letter {
+    background: var(--paper) var(--paper-grain);
+  }
+  .stage .letter::after {
+    inset: 49.6% 0 auto;
+    height: 1.9%;
+    background: linear-gradient(transparent, #b8a67b33 18.4%, #fffcf3 28.9%, transparent);
+    z-index: -1;
   }
 }
 .letter-window {
