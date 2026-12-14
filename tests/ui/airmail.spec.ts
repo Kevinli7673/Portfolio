@@ -1,8 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { pathToFileURL } from "node:url";
-
-const portfolio = pathToFileURL("airmail-mockup.html").href;
 
 async function activate(target: Locator) {
   if (test.info().project.use.hasTouch) await target.tap();
@@ -10,13 +7,15 @@ async function activate(target: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
+  // Vercel supplies this script at the edge. It isn't served by next start.
+  await page.route("/_vercel/insights/script.js", route => route.fulfill({ contentType: "application/javascript", body: "" }));
   const errors: string[] = [];
   page.on("requestfailed", (request) => errors.push(request.url()));
   page.on("response", (response) => {
     if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
   });
-  await page.goto(portfolio);
-  await expect(page).toHaveTitle("Kevin Li · Airmail portfolio");
+  await page.goto("/");
+  await expect(page).toHaveTitle("Kevin Li — Software Engineer & UCF CS Student");
   await expect(page.getByRole("button", { name: "Open Kevin Li’s letter" })).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   expect(errors, "Page load errors").toEqual([]);
@@ -26,23 +25,78 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors(), "Uncaught browser errors").toEqual([]);
 });
 
+test("paper and the opening scene fill the viewport without a second scrollbar", async ({ page }) => {
+  const viewport = page.viewportSize()!;
+  await expect(page.locator(".stage")).toHaveCSS("transform", "none");
+  const stage = await page.locator(".stage").boundingBox();
+  expect(stage?.height).toBeCloseTo(viewport.height, 0);
+  expect(stage?.y).toBe(0);
+  const paper = await page.locator(".scroll").boundingBox();
+  expect(paper?.x).toBe(0);
+  expect(paper?.width).toBe(viewport.width);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+  await expect(page.locator(".mail")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".scrollhint")).toBeInViewport({ ratio: 1 });
+  if (test.info().project.name === "phone") {
+    // Keep the 16 Pro Max envelope stable across browser toolbar heights and the old 3:5 breakpoint.
+    let fullHeight: number | undefined;
+    for (const height of [956, 763, 735, 732]) {
+      await page.setViewportSize({ width: 440, height });
+      await expect(page.locator(".stage")).toHaveCSS("height", height + "px");
+      const envelope = (await page.locator(".mail").boundingBox())!;
+      fullHeight ??= envelope.height;
+      expect(envelope.height).toBeCloseTo(fullHeight, 0);
+      expect(envelope.width).toBeGreaterThan(envelope.height);
+      expect(envelope.x).toBeGreaterThanOrEqual(20);
+      expect(envelope.x + envelope.width).toBeLessThanOrEqual(420);
+      expect(envelope.y).toBeGreaterThan(0);
+      expect(envelope.y + envelope.height).toBeLessThan((await page.locator(".scrollhint").boundingBox())!.y);
+    }
+    await frame(page, 0.474);
+    const pocket = (await page.locator(".front").boundingBox())!;
+    expect(pocket.width / pocket.height).toBeGreaterThan(1.4);
+    await frame(page, 0);
+    await page.setViewportSize({ width: 568, height: 320 });
+    await expect(page.locator(".stage")).toHaveCSS("height", "320px");
+    await expect(page.locator(".mail")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".scrollhint")).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("stamp leaves an ink mark without opening the letter", async ({ page }) => {
+  // Retrying a click on the moving stamp can make Playwright scroll it to the top.
+  await expect(page.locator(".stage")).toHaveCSS("transform", "none");
+  await expect(page.locator(".stamp")).toBeInViewport({ ratio: 1 });
   await activate(page.locator(".stamp"));
   await expect(page.locator(".inkmark")).toBeVisible({ timeout: 1500 });
-  await expect(page.locator(".scroll")).toHaveJSProperty("scrollTop", 0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("archive previews wait until the project section approaches", async ({ page }) => {
+  await expect(page.locator(".allwork .peek")).toHaveCount(0);
+  const archiveImages = page.locator(".projectRow .thumb img").last();
+  expect(await archiveImages.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(0);
+  await frame(page, ".work");
+  await expect(page.locator(".allwork .peek img")).toHaveCount(3);
+  await expect
+    .poll(() =>
+      page
+        .locator(".allwork .peek img")
+        .evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0)),
+    )
+    .toBe(true);
 });
 
 test("return from the footer shows the entire envelope", async ({ page }) => {
   await activate(page.getByRole("button", { name: "Back to the envelope" }));
-  await expect(page.locator(".scroll")).toHaveJSProperty("scrollTop", 0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page.locator(".mail")).toBeInViewport({ ratio: 1 });
 });
 
-test("scrolling opens the envelope without moving the outer page", async ({ page }) => {
-  const scroll = page.locator(".scroll");
-  const box = (await scroll.boundingBox())!;
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height * 0.8;
+test("scrolling anywhere on the page opens the envelope", async ({ page }) => {
+  const box = page.viewportSize()!;
+  const x = 24;
+  const y = box.height * 0.8;
   if (test.info().project.use.hasTouch) {
     const session = await page.context().newCDPSession(page);
     for (let i = 0; i <= 10; i++) {
@@ -60,7 +114,7 @@ test("scrolling opens the envelope without moving the outer page", async ({ page
   await expect(page.locator(".mail")).toHaveCSS("opacity", "0");
   await expect(page.locator(".letter")).toBeVisible();
   await expect(page.locator(".letter")).toHaveCSS("opacity", "1");
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
 test("open the letter, browse every postcard and return to each print", async ({ page }) => {
@@ -71,9 +125,7 @@ test("open the letter, browse every postcard and return to each print", async ({
       page.evaluate(() => {
         const intro = document.querySelector<HTMLElement>(".intro")!;
         const stage = document.querySelector<HTMLElement>(".stage")!;
-        return Math.abs(
-          document.querySelector(".scroll")!.scrollTop - (intro.offsetHeight - stage.offsetHeight),
-        );
+        return Math.abs(window.scrollY - (intro.offsetHeight - stage.offsetHeight));
       }),
     )
     .toBeLessThan(2);
@@ -146,12 +198,20 @@ test("all four roles expand and collapse independently", async ({ page }) => {
 
 test("archives preserve position and return focus after Escape or Back", async ({ page }) => {
   for (const group of ["projects", "experience"]) {
-    const opener = page.getByRole("button", { name: "View all " + group });
-    await opener.scrollIntoViewIfNeeded();
-    const offset = await page.locator(".scroll").evaluate((el) => el.scrollTop);
+    const opener = page.getByRole("link", { name: "View all " + group });
+    await opener.evaluate(async (el) => {
+      el.scrollIntoView({ block: "center" });
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+    });
+    await expect(opener).toBeInViewport({ ratio: 0.999 });
+    const offset = await page.evaluate(() => window.scrollY);
     await activate(opener);
     const dialog = page.getByRole("dialog", { name: "All " + group });
     await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveCSS("transform", "none");
+    expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
     await expect(dialog.locator("article:visible")).toHaveCount(group === "projects" ? 6 : 4);
     const back = dialog.getByRole("button", { name: "Back to portfolio" });
     await expect(back.first()).toBeFocused();
@@ -163,7 +223,7 @@ test("archives preserve position and return focus after Escape or Back", async (
     else await activate(back.first());
     await expect(dialog).toBeHidden();
     await expect(opener).toBeFocused();
-    await expect(page.locator(".scroll")).toHaveJSProperty("scrollTop", offset);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(offset);
   }
 });
 
@@ -180,21 +240,26 @@ test("reduced motion keeps the letter and navigation usable", async ({ page }) =
 async function frame(page: Page, target: number | ".work" | ".career") {
   await page.locator(".scroll").evaluate(async (view, target) => {
     const element = (selector: string) => view.querySelector<HTMLElement>(selector)!;
-    view.scrollTop =
+    window.scrollTo(
+      0,
       typeof target === "number"
         ? target * (element(".intro").offsetHeight - element(".stage").offsetHeight)
-        : element(target).offsetTop - 16;
+        : element(target).offsetTop - 16,
+    );
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   }, target);
 }
 
 test("portfolio screenshots @visual", async ({ page }) => {
-  const missing = await page.evaluate(() =>
-    Array.from(document.images)
-      .filter((i) => !i.naturalWidth)
-      .map((i) => i.src),
-  );
-  expect(missing).toEqual([]);
+  // Include offscreen and hidden archive assets in the image integrity check.
+  await page.evaluate(async () => {
+    await Promise.all(
+      Array.from(document.images, async (image) => {
+        image.loading = "eager";
+        await image.decode();
+      }),
+    );
+  });
   for (const [name, position] of [
     ["envelope", 0],
     ["opening", 0.474],

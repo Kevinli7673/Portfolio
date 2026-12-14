@@ -1,0 +1,643 @@
+"use client";
+
+import Lenis from "lenis";
+import { useEffect } from "react";
+
+export default function AirmailInteractions() {
+  useEffect(attachInteractions, []);
+  return null;
+}
+
+function attachInteractions() {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const listen = (target, type, listener, options) =>
+    target.addEventListener(type, listener, { ...options, signal });
+
+  const $ = (q) => document.querySelector(q),
+    all = (q) => [...document.querySelectorAll(q)],
+    wrap = $(".scroll"),
+    desk = $(".desk"),
+    intro = $(".intro"),
+    stage = $(".stage"),
+    mail = $(".mail"),
+    back = $(".backmail"),
+    pocket = $(".front"),
+    flapHolder = $(".flapholder"),
+    envelopeParts = [back, pocket, flapHolder],
+    scrollHint = $(".scrollhint"),
+    flap = $(".flap"),
+    letter = $(".letter"),
+    letterWindow = $(".letter-window"),
+    work = $(".work"),
+    career = $(".career"),
+    reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (x) => Math.min(1, Math.max(0, x)),
+    ease = (x) => {
+      x = clamp(x);
+      return x * x * (3 - 2 * x);
+    },
+    u = (x, a, b) => ease((x - a) / (b - a));
+  let frame = 0;
+  let belowFoldReady = true;
+  function render() {
+    frame = 0;
+    const top = window.scrollY,
+      H = window.innerHeight,
+      p = clamp(top / (intro.offsetHeight - stage.offsetHeight || 1)),
+      phone = desk.offsetWidth < 546;
+    if (reduced.matches) {
+      belowFoldReady = false;
+      letter.classList.add("signed");
+      [
+        mail,
+        letter,
+        letterWindow,
+        ...envelopeParts,
+        flap,
+        ...all(".entry,.career .second"),
+        scrollHint,
+        career,
+        ...all(".piece"),
+      ].forEach((el) => el.removeAttribute("style"));
+      letter.inert = mail.inert = false;
+      return;
+    }
+    const spin = 0.982 * u(p, 0, 0.28) + (p >= 0.14 ? 0.018 : 0),
+      fold = u(p, 0.25, 0.53),
+      out = u(p, 0.4, 0.91),
+      travel = 15 * fold + (phone ? 210 : 116) * u(p, 0.53, 0.96);
+    // Read the pocket geometry before writing transforms, so clipping doesn't force a style flush.
+    const seam =
+      p >= 0.4 && p < 0.77 ? pocket.offsetTop + pocket.offsetHeight * (1 + travel / 100) - 2 : null;
+    letter.classList.toggle("signed", p > 0.79);
+    mail.style.transform =
+      "rotate(" +
+      -4 * (1 - spin) +
+      "deg) rotateY(" +
+      -180 * Math.min(0.5, spin) +
+      "deg) scale(" +
+      (1 - 0.07 * Math.sin(spin * Math.PI)) +
+      ")";
+    mail.style.opacity = spin >= 0.5 ? 0 : 1;
+    mail.inert = spin >= 0.5;
+    scrollHint.style.opacity = 1 - u(p, 0, 0.11);
+    letterWindow.style.clipPath =
+      seam === null ? "none" : "inset(-25% -10% calc(100% - " + seam + "px) -10%)";
+    for (const el of envelopeParts) {
+      el.style.opacity = spin < 0.5 ? 0 : 1 - u(p, 0.74, 0.96);
+      el.style.transform =
+        "translateY(" +
+        travel +
+        "%) rotateY(" +
+        180 * Math.min(0.5, 1 - spin) +
+        "deg) scale(" +
+        (1 - 0.07 * Math.sin(spin * Math.PI)) +
+        ")";
+    }
+    flap.style.transform = "rotateX(" + -178 * fold + "deg)";
+    flapHolder.style.zIndex = fold < 0.5 ? 4 : 1;
+    letter.style.opacity = u(p, 0.4, 0.49);
+    letter.inert = p < 0.48;
+    // Keep the letter inside the short pocket until its bottom corners clear the opening.
+    const scale = phone ? 0.8 + 0.09 * out + 0.11 * u(p, 0.75, 0.96) : 0.8 + 0.2 * out;
+    letter.style.transform =
+      "translateY(" +
+      ((phone ? 26 : 12) * (1 - out) - 8 * Math.sin(out * Math.PI)) +
+      "%) rotate(" +
+      1.6 * out +
+      "deg) scale(" +
+      scale +
+      ")";
+    // Postcards and experience stay at their starting positions throughout the opening.
+    if (p < 1 && belowFoldReady) return;
+    belowFoldReady = p < 1;
+    const y = work.getBoundingClientRect().top;
+    const fan = u(1 - y / H, 0.03, 0.75);
+    all(".piece").forEach((el, i) => {
+      el.style.transform =
+        "translate(" +
+        (phone ? (i % 2 ? -1 : 1) * 13 * (1 - fan) : (1 - i) * 68 * (1 - fan)) +
+        "%," +
+        (1 - fan) * (15 + i * 8) +
+        "%) rotate(" +
+        (1 - i) * 7 * (1 - fan) +
+        "deg)";
+    });
+    const view = (career.offsetTop - top) / H,
+      open = u(1 - view, 0.02, 0.69);
+    career.style.transform =
+      "perspective(1100px) rotateX(" +
+      (1 - open) * 14 +
+      "deg) rotate(" +
+      (-1 + 5 * (1 - open)) +
+      "deg) scale(" +
+      (0.92 + open * 0.08) +
+      ")";
+    career.style.setProperty("--ribbon", u(1 - view, 0.14, 0.53));
+    career.style.setProperty("--pen", u(1 - view, 0.12, 0.5));
+    const right = career.querySelector(".second");
+    right.style.transform = phone ? "none" : "perspective(1000px) rotateY(" + -62 * (1 - open) + "deg)";
+    for (const [i, row] of all(".entry").entries()) {
+      const dist =
+        career.offsetTop + row.offsetTop + (row.offsetParent === right ? right.offsetTop : 0) - top;
+      const v = u(1 - dist / H, -0.03, 0.21 + (i % 2) * 0.06);
+      row.style.opacity = 0.18 + 0.82 * v;
+      row.style.transform =
+        "translateY(" + (1 - v) * 19 + "px) rotate(" + (i % 2 ? -1 : 1) * (1 - v) * 1.6 + "deg)";
+    }
+  }
+  function queue() {
+    if (!signal.aborted && !frame) frame = requestAnimationFrame(render);
+  }
+  listen(window, "scroll", queue, { passive: true });
+  listen(window, "resize", () => {
+    belowFoldReady = false;
+    queue();
+  });
+  // Measure the opening pose once layout is ready.
+  const resize = new ResizeObserver(() => {
+    if (signal.aborted) return;
+    if (!glide && !reduced.matches) {
+      setupGlide();
+      render();
+    } else queue();
+  });
+  resize.observe(wrap);
+  listen(reduced, "change", queue);
+  let glide = null;
+  function setupGlide() {
+    glide?.destroy();
+    glide = null;
+    if (reduced.matches) return;
+    const mainView = archive.hidden;
+    const viewport = mainView ? window : binder;
+    glide = new Lenis({
+      wrapper: viewport,
+      content: mainView ? document.documentElement : $(".sheets"),
+      eventsTarget: viewport,
+      naiveDimensions: true,
+      autoRaf: true,
+      lerp: 0.055,
+      stopInertiaOnNavigate: true,
+      smoothWheel: true,
+      syncTouch: false,
+    });
+    if (mainView) glide.on("scroll", queue);
+  }
+  function stopOpening() {
+    glide?.reset();
+  }
+  function go(y, options = {}) {
+    if (glide && archive.hidden) {
+      glide.reset();
+      glide.resize();
+      glide.scrollTo(y, options);
+    } else window.scrollTo({ top: y, behavior: "instant" });
+  }
+  function openLetter() {
+    if (reduced.matches) {
+      go(pos(letter) - 15);
+      return;
+    }
+    go(intro.offsetHeight - stage.offsetHeight, {
+      duration: 2.15,
+      easing: (t) =>
+        t < 0.31
+          ? 0.28 * ease(t / 0.31)
+          : t < 0.57
+            ? 0.28 + 0.25 * ease((t - 0.31) / 0.26)
+            : 0.53 + 0.47 * ease((t - 0.57) / 0.43),
+    });
+  }
+  function stopOnKey(e) {
+    if (["Escape", "PageDown", "PageUp", "Home", "End", "ArrowUp", "ArrowDown", " "].includes(e.key))
+      stopOpening();
+  }
+  listen(document, "keydown", stopOnKey);
+  for (const ev of ["touchstart", "pointerdown"])
+    listen(document, ev, stopOpening, { passive: true });
+  listen(reduced, "change", setupGlide);
+  listen(window, "pagehide", () => {
+    glide?.destroy();
+    glide = null;
+  });
+  listen(window, "pageshow", (event) => {
+    if (event.persisted && !glide) setupGlide();
+  });
+  function pos(el) {
+    return el.getBoundingClientRect().top + window.scrollY;
+  }
+  mail.onclick = (e) => {
+    if (e.target.closest(".stamp")) {
+      ink(e.clientX, e.clientY);
+      return;
+    }
+    openLetter();
+  };
+  $(".sign button").onclick = () => go(pos(work) - 12, glideTime(0.85));
+  $(".again").onclick = () => go(0, { duration: 1.65, easing: ease });
+  let count = 0;
+  function ink(x, y) {
+    const tag = document.createElement("span"),
+      b = wrap.getBoundingClientRect(),
+      kind = count++ % 3;
+    tag.className = "inkmark";
+    tag.setAttribute("aria-hidden", "true");
+    tag.style.cssText =
+      "left:" + (x - b.left) + "px;top:" + (y - b.top) + "px;--tilt:" + (Math.random() * 50 - 25) + "deg";
+    const arts = [
+      '<path d="M50 74C36 62 20 53 24 38Q30 20 50 36Q68 19 76 38C81 51 62 65 50 74Z" fill="currentColor"/>',
+      '<path d="M50 18L56 42 78 33 61 51 77 69 55 60 50 82 44 60 22 69 38 50 22 32 44 41Z" fill="currentColor"/>',
+      '<g fill="none" stroke="currentColor" stroke-width="4"><path d="M23 54L76 29 60 74 44 58 34 67 34 56Z M34 56L76 29 44 58"/></g>',
+    ];
+    tag.innerHTML =
+      '<svg viewBox="0 0 100 100"><g fill="none" stroke="currentColor"><circle cx="50" cy="50" r="45" stroke-width="3"/><circle cx="50" cy="50" r="39" stroke-width="2" stroke-dasharray="3 2"/></g>' +
+      arts[kind] +
+      "</svg>";
+    wrap.append(tag);
+    if (all(".inkmark").length > 10) $(".inkmark").remove();
+    setTimeout(() => {
+      if (!tag.isConnected) return;
+      if (reduced.matches) tag.remove();
+      else
+        tag.animate([{ opacity: 0.76 }, { opacity: 0 }], { duration: 750, fill: "forwards" }).onfinish =
+          () => tag.remove();
+    }, 3000);
+  }
+  listen(wrap, "click", (e) => {
+    if (e.target.closest("a,button,#inside,.entry,.sign,.address") || getSelection().toString()) return;
+    ink(e.clientX, e.clientY);
+  });
+  const glideTime = (duration) => ({ duration, easing: (t) => 1 - Math.pow(1 - t, 3) });
+  // Keep the three large archive previews out of the initial envelope load.
+  const previews = new IntersectionObserver(([entry]) => {
+    if (signal.aborted || !entry.isIntersecting) return;
+    previews.disconnect();
+    const peek = document.createElement("span");
+    peek.className = "peek";
+    peek.setAttribute("aria-hidden", "true");
+    for (const th of all(".projectRow .thumb").slice(3)) {
+      const im = th.querySelector("img").cloneNode();
+      im.loading = "eager";
+      im.alt = "";
+      peek.append(im);
+    }
+    $(".allwork").append(peek);
+  });
+  previews.observe(work);
+  const sheets = $(".sheets");
+  const easeOut = "cubic-bezier(.19,.78,.24,1)";
+  function settle(el, frames, ms, delay = 0) {
+    if (reduced.matches) return;
+    return el.animate(frames, { duration: ms, delay, easing: easeOut, fill: "backwards" });
+  }
+  function changePhoto(button, update) {
+    if (reduced.matches) {
+      update();
+      return;
+    }
+    const previous = button.querySelector("img"),
+      frozen = previous.cloneNode();
+    frozen.setAttribute("aria-hidden", "true");
+    frozen.style.cssText = "position:absolute;left:17%;top:0;pointer-events:none;z-index:1";
+    update();
+    button.append(frozen);
+    const leave = settle(
+      frozen,
+      [
+        { transform: "none", opacity: 1 },
+        { transform: "translateX(-18%) rotate(-6deg)", opacity: 0 },
+      ],
+      310,
+    );
+    leave.onfinish = () => frozen.remove();
+    settle(
+      button.querySelector("img"),
+      [
+        { opacity: 0.1, transform: "translateX(16%) rotate(4deg)" },
+        { opacity: 1, transform: "none" },
+      ],
+      410,
+    );
+  }
+  let closingCard = null;
+  function shutCard(previous) {
+    if (previous < 0) return;
+    const target = buttons[previous];
+    target.focus({ preventScroll: true });
+    const place =
+      desk.offsetWidth < 546
+        ? Math.max(
+            work.offsetTop - 10,
+            pos(target.closest(".piece")) -
+              (window.innerHeight - target.closest(".piece").offsetHeight) / 2,
+          )
+        : work.offsetTop - 12;
+    const finish = () => {
+      inside.hidden = true;
+      inside.inert = false;
+      closingCard = null;
+      glide?.resize();
+      queue();
+    };
+    if (reduced.matches) {
+      finish();
+      go(place);
+      return;
+    }
+    inside.inert = true;
+    const height = inside.offsetHeight,
+      margin = getComputedStyle(inside).marginTop;
+    closingCard = inside.animate(
+      [
+        { opacity: 1, transform: "none", marginBottom: "0px" },
+        {
+          opacity: 0,
+          transform: "translateY(-8px) scale(.92) rotate(-1.4deg)",
+          marginBottom: "calc(-" + height + "px - " + margin + ")",
+        },
+      ],
+      { duration: 480, easing: "cubic-bezier(.46,0,.22,1)" },
+    );
+    closingCard.onfinish = finish;
+    go(place, glideTime(0.6));
+  }
+  function unfoldCard(i) {
+    inside.hidden = false;
+    inside.inert = false;
+    inside.style.setProperty("--from", desk.offsetWidth < 546 ? "50%" : 14 + 36 * i + "%");
+    $(".shut").focus({ preventScroll: true });
+    const goal =
+      inside.offsetTop + work.offsetTop - Math.max(10, (window.innerHeight - inside.offsetHeight) / 2);
+    go(goal, glideTime(0.68));
+    settle(
+      inside,
+      [
+        {
+          opacity: 0,
+          transform: "perspective(1000px) rotateX(-22deg) scale(.86) rotate(" + (i - 1) * 4 + "deg)",
+        },
+        { opacity: 1, transform: "none" },
+      ],
+      640,
+    );
+    settle(
+      $(".large"),
+      [
+        { opacity: 0, transform: "translateY(-12px) rotate(-4deg)" },
+        { opacity: 1, transform: "none" },
+      ],
+      525,
+      100,
+    );
+    settle(
+      $(".storytext"),
+      [
+        { opacity: 0, transform: "translateY(12px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      465,
+      160,
+    );
+    queue();
+  }
+
+  const postData = [
+    [
+      "Rescuebot",
+      "Rescuers can send Rescuebot into a room before going in themselves. It maps the space and highlights people on a live video feed.",
+      "Python, C++, Raspberry Pi 5, YOLO11",
+      "robolook",
+    ],
+    [
+      "Mimir",
+      "Write a math problem on Mimir’s whiteboard and ask for help out loud. It reads your work and draws the next step beside it.",
+      "Next.js, FastAPI, LiveKit, Gemini",
+      "mimir-the-ai-blackboard",
+    ],
+    [
+      "Fleurish",
+      "Take a photo to find out what a plant is, then share it with friends. You can see their photos in your feed and save your favorites.",
+      "React Native, Supabase, PostGIS, Deno",
+      "patch-1gnzch",
+    ],
+  ];
+  const buttons = all(".print"),
+    inside = $("#inside"),
+    pics = all(".print .art img");
+  let active = -1;
+  function display(i) {
+    closingCard?.cancel();
+    closingCard = null;
+    for (const el of [inside, $(".large"), $(".storytext")])
+      el.getAnimations().forEach((a) => a.cancel());
+    const previous = active;
+    active = i === active ? -1 : i;
+    buttons.forEach((b, n) => b.setAttribute("aria-expanded", active === n));
+    if (active < 0) {
+      shutCard(previous);
+      return;
+    }
+    const [title, text, tools, id] = postData[i];
+    $(".storytext h3").textContent = title;
+    $(".storytext p").textContent = text;
+    $(".storytext small").textContent = tools;
+    $(".storytext a").href = "https://devpost.com/software/" + id;
+    const large = $(".large");
+    large.replaceChildren();
+    if (i < 2) {
+      const im = pics[i].cloneNode();
+      im.alt = title;
+      large.append(im);
+    } else {
+      const button = document.createElement("button");
+      large.append(button);
+      let slide = 0;
+      function update() {
+        const im = pics[slide + 2].cloneNode();
+        im.alt = ["Discovery feed", "Leaderboard"][slide];
+        button.replaceChildren(im, "Next screen (" + (slide + 1) + "/2)");
+      }
+      button.onclick = () => {
+        slide = (slide + 1) % 2;
+        changePhoto(button, update);
+      };
+      update();
+    }
+    unfoldCard(i);
+  }
+  buttons.forEach((el, i) => (el.onclick = () => display(i)));
+  $(".shut").onclick = () => display(-1);
+  listen(document, "keydown", (e) => {
+    if (e.key === "Escape" && active >= 0 && $(".archive").hidden) display(-1);
+  });
+  const notes = [
+    "It checks 300+ company job boards every minute. Scans take under 3 seconds.",
+    "Six developers launched the site in one semester. Active membership grew 35%.",
+    "Signing up with Discord, Google, or email takes 20% less time.",
+    "Students can follow radiation trails up close or see the whole lab from above.",
+  ];
+  all(".entry").forEach((e, i) => {
+    const h = e.querySelector("h3"),
+      b = e.querySelector(".roleDetail"),
+      more = document.createElement("p"),
+      stat = e.querySelector(".stat strong");
+    stat.insertAdjacentHTML(
+      "beforeend",
+      '<svg aria-hidden="true" viewBox="0 0 110 42" preserveAspectRatio="none"><path pathLength="1" d="M88 4C62 -1 7 0 4 20C1 39 63 42 90 35C116 28 114 9 80 6C65 4 44 6 27 9"/></svg>',
+    );
+    h.id = "org" + i;
+    b.id = "detail" + i;
+    b.setAttribute("aria-labelledby", h.id + " " + b.id);
+    b.setAttribute("aria-expanded", "false");
+    b.setAttribute("aria-controls", "role" + i);
+    more.id = "role" + i;
+    more.textContent = notes[i];
+    more.className = "extra";
+    more.hidden = true;
+    e.append(more);
+    let motion;
+    b.onclick = () => {
+      const opening = b.getAttribute("aria-expanded") !== "true";
+      const mid =
+        motion?.playState === "running"
+          ? {
+              height: more.offsetHeight + "px",
+              opacity: getComputedStyle(more).opacity,
+              marginTop: getComputedStyle(more).marginTop,
+              transform: getComputedStyle(more).transform,
+            }
+          : null;
+      motion?.cancel();
+      b.setAttribute("aria-expanded", opening);
+      e.classList.toggle("revealed", opening);
+      more.hidden = false;
+      if (reduced.matches) {
+        more.hidden = !opening;
+        queue();
+        return;
+      }
+      const frames = [
+        { height: "0px", marginTop: "0px", opacity: 0, transform: "translateY(-6px)" },
+        {
+          height: more.scrollHeight + "px",
+          marginTop: getComputedStyle(more).marginTop,
+          opacity: 1,
+          transform: "none",
+        },
+      ];
+      if (!opening) frames.reverse();
+      if (mid) frames[0] = mid;
+      motion = more.animate(frames, {
+        duration: opening ? 360 : 260,
+        easing: "cubic-bezier(.2,.75,.24,1)",
+      });
+      motion.onfinish = () => {
+        more.hidden = !opening;
+        queue();
+      };
+      queue();
+    };
+  });
+  const archive = $(".archive"),
+    binder = $(".binder"),
+    returns = all(".return");
+  let source = null,
+    fx;
+  function showIndex(btn) {
+    stopOpening();
+    fx?.cancel();
+    source = btn;
+    const group = btn.dataset.book;
+    $("#bookname").textContent = group === "projects" ? "All projects" : "All experience";
+    all("[data-index]").forEach((el) => (el.hidden = el.dataset.index !== group));
+    sheets.getAnimations().forEach((a) => a.cancel());
+    archive.hidden = false;
+    wrap.inert = true;
+    binder.scrollTop = 0;
+    setupGlide();
+    returns[0].focus({ preventScroll: true });
+    if (!reduced.matches) {
+      fx = archive.animate(
+        [
+          { opacity: 0.08, transform: "perspective(1500px) rotateY(-32deg) translateX(8%)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 560, easing: "cubic-bezier(.2,.8,.23,1)" },
+      );
+      sheets.animate(
+        [
+          { transform: "translateY(28px) rotate(1deg)", opacity: 0.5 },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 480, delay: 100, fill: "backwards", easing: "ease-out" },
+      );
+    }
+  }
+  function closeIndex() {
+    if (archive.hidden) return;
+    fx?.cancel();
+    const finish = () => {
+      if (signal.aborted) return;
+      archive.hidden = true;
+      wrap.inert = false;
+      setupGlide();
+      source?.focus({ preventScroll: true });
+      queue();
+    };
+    if (reduced.matches) {
+      finish();
+      return;
+    }
+    fx = archive.animate(
+      [
+        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: "perspective(1400px) rotateY(-25deg) translateX(8%)" },
+      ],
+      { duration: 335, easing: "ease-in" },
+    );
+    fx.onfinish = finish;
+  }
+  // Keep real links for search engines, new tabs and visitors without JavaScript.
+  all("[data-book]").forEach((link) => {
+    listen(link, "click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      showIndex(link);
+    });
+  });
+  returns.forEach((b) => (b.onclick = closeIndex));
+  listen(document, "keydown", (e) => {
+    if (archive.hidden) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeIndex();
+    }
+    if (e.key === "Tab") {
+      const first = returns[0],
+        last = returns[1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  return () => {
+    controller.abort();
+    cancelAnimationFrame(frame);
+    resize.disconnect();
+    previews.disconnect();
+    glide?.destroy();
+    fx?.cancel();
+    closingCard?.cancel();
+    all(".entry .extra, .stat strong svg, .peek, .inkmark").forEach((node) => node.remove());
+    all(".mail, .sign button, .again, .print, .shut, .roleDetail, .return").forEach((node) => {
+      node.onclick = null;
+    });
+  };
+}

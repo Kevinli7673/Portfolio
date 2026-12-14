@@ -1,6 +1,12 @@
 import { defineConfig } from "@playwright/test";
 
+const baseURL = "http://127.0.0.1:3147";
+
 export default defineConfig({
+  webServer: {
+    command: "npm run start -- --hostname 127.0.0.1 --port 3147",
+    url: baseURL,
+  },
   testDir: "./tests/ui",
   workers: 3,
   timeout: 45_000,
@@ -12,6 +18,7 @@ export default defineConfig({
   },
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
+    baseURL,
     browserName: "chromium",
     deviceScaleFactor: 1,
     locale: "en-US",
