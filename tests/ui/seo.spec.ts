@@ -22,8 +22,8 @@ test("each public page has its own canonical URL and social preview", async ({ p
     await expect(page).toHaveTitle(title);
     await expect(page.locator("h1")).toHaveText(heading);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
-    await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute("href", "/airmail.svg");
-    await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveAttribute("href", "/airmail.png");
+    await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute("href", "/balloon.svg");
+    await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveAttribute("href", "/balloon.png");
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Kevin Li/);
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", canonical);
@@ -75,8 +75,8 @@ test("search verification, sitemap, previews and résumé remain accessible", as
   const sitemap = await (await request.get("/sitemap.xml")).text();
   for (const { path } of pages) expect(sitemap).toContain(`<loc>${origin}${path}</loc>`);
   for (const [path, type] of [
-    ["/airmail.svg", "image/svg+xml"],
-    ["/airmail.png", "image/png"],
+    ["/balloon.svg", "image/svg+xml"],
+    ["/balloon.png", "image/png"],
     ["/opengraph-image", "image/png"],
     ["/resume.pdf", "application/pdf"],
   ]) {

@@ -29,8 +29,8 @@ export function portfolioMetadata(path: string, title: string, description: stri
         },
         icons: {
             icon: [
-                { url: "/airmail.png", type: "image/png", sizes: "96x96" },
-                { url: "/airmail.svg", type: "image/svg+xml", sizes: "any" },
+                { url: "/balloon.png", type: "image/png", sizes: "96x96" },
+                { url: "/balloon.svg", type: "image/svg+xml", sizes: "any" },
             ],
         },
     };
