@@ -1,8 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
-import { pathToFileURL } from "node:url";
-
-const portfolio = pathToFileURL("airmail-mockup.html").href;
 
 async function activate(target: Locator) {
   if (test.info().project.use.hasTouch) await target.tap();
@@ -10,13 +7,15 @@ async function activate(target: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
+  // Vercel supplies this script at the edge. It isn't served by next start.
+  await page.route("/_vercel/insights/script.js", route => route.fulfill({ contentType: "application/javascript", body: "" }));
   const errors: string[] = [];
   page.on("requestfailed", (request) => errors.push(request.url()));
   page.on("response", (response) => {
     if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
   });
-  await page.goto(portfolio);
-  await expect(page).toHaveTitle("Kevin Li · Airmail portfolio");
+  await page.goto("/");
+  await expect(page).toHaveTitle("Kevin Li — Software Engineer & UCF CS Student");
   await expect(page.getByRole("button", { name: "Open Kevin Li’s letter" })).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   expect(errors, "Page load errors").toEqual([]);
@@ -196,7 +195,7 @@ test("all four roles expand and collapse independently", async ({ page }) => {
 
 test("archives preserve position and return focus after Escape or Back", async ({ page }) => {
   for (const group of ["projects", "experience"]) {
-    const opener = page.getByRole("button", { name: "View all " + group });
+    const opener = page.getByRole("link", { name: "View all " + group });
     await opener.evaluate(async (el) => {
       el.scrollIntoView({ block: "center" });
       await new Promise<void>((resolve) =>

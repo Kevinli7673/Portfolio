@@ -1,4 +1,3 @@
-import { portfolioMetadata } from "@/lib/metadata";
 import { Geist, Inika, JetBrains_Mono, Lora, Source_Serif_4 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import Nav from "@/components/Nav";
@@ -30,11 +29,6 @@ const sourceSerif4 = Source_Serif_4({
     variable: "--font-source-serif-4",
     subsets: ["latin"],
 });
-
-const title = "Kevin Li — Software Engineer & UCF CS Student";
-const description = "Kevin Li is a software engineer and computer science student at UCF. Explore his projects in AI, robotics, and web development, plus his experience.";
-
-export const metadata = portfolioMetadata("/", title, description);
 
 export default function RootLayout({
     children,
