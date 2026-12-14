@@ -77,6 +77,13 @@ test("archive previews wait until the project section approaches", async ({ page
   const archiveImages = page.locator(".projectRow .thumb img").last();
   expect(await archiveImages.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(0);
   await frame(page, ".work");
+  if (test.info().project.use.hasTouch) {
+    // Hover-only previews must not fetch large images as the user swipes past.
+    await expect(page.locator(".allwork .peek")).toHaveCount(0);
+    expect(await page.evaluate(() => performance.getEntriesByType("resource")
+      .filter(({ name }) => /\/(Crisis-net|Vigil|Flashquest)\./.test(name)))).toEqual([]);
+    return;
+  }
   await expect(page.locator(".allwork .peek img")).toHaveCount(3);
   await expect
     .poll(() =>
@@ -85,6 +92,33 @@ test("archive previews wait until the project section approaches", async ({ page
         .evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0)),
     )
     .toBe(true);
+});
+
+test.describe("iPhone 13 Pro Max viewport", () => {
+  test.use({ viewport: { width: 428, height: 746 }, deviceScaleFactor: 3 });
+  test("a swipe interrupts the timed opening and returns to the envelope", async ({ page }) => {
+    test.skip(test.info().project.name !== "phone", "Phone only");
+    await expect(page.locator(".scroll")).toHaveCSS("background-image", /airmail-paper/);
+    await expect(page.locator(".stage")).toHaveCSS("transform", "none");
+    await activate(page.locator(".mail"));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(20);
+    const session = await page.context().newCDPSession(page);
+    for (let i = 0; i <= 8; i++) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: i === 0 ? "touchStart" : "touchMove",
+        touchPoints: [{ x: 24, y: 100 + i * 65 }],
+      });
+    }
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await session.detach();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.locator(".mail")).toHaveCSS("opacity", "1");
+    await frame(page, ".career");
+    await expect(page.locator(".career h2")).toBeInViewport();
+    await frame(page, 0);
+    await expect(page.locator(".mail")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".letter")).toHaveCSS("opacity", "0");
+  });
 });
 
 test("return from the footer shows the entire envelope", async ({ page }) => {
