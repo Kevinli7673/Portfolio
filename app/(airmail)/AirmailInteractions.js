@@ -200,6 +200,7 @@ function attachInteractions() {
   }
   listen(window, "scroll", queue, { passive: true });
   listen(document, "touchmove", () => {
+    if (navigationFrame) stopOpening();
     swiping = touch.matches && !reduced.matches;
     scrollEnded = false;
   }, { passive: true });
@@ -219,6 +220,7 @@ function attachInteractions() {
   resize.observe(wrap);
   let glide = null;
   let navigationFrame = 0;
+  let touchNavigation = null;
   function setupGlide() {
     stopOpening();
     glide?.destroy();
@@ -259,6 +261,7 @@ function attachInteractions() {
       return;
     }
     // Only scripted navigation needs a frame loop on touch screens.
+    touchNavigation = options.userData;
     const from = window.scrollY;
     let previous = performance.now();
     let elapsed = 0;
@@ -280,6 +283,7 @@ function attachInteractions() {
       return;
     }
     go(intro.offsetHeight - stage.offsetHeight, {
+      userData: { envelope: true },
       duration: 2.15,
       easing: (t) =>
         t < 0.31
@@ -294,8 +298,24 @@ function attachInteractions() {
       stopOpening();
   }
   listen(document, "keydown", stopOnKey);
+  // The front button becomes inert halfway through the flip. A second tap
+  // then lands on the stage or the emerging letter, not the original button.
+  function turningEnvelope() {
+    return glide
+      ? glide.isScrolling && glide.userData.envelope
+      : navigationFrame && touchNavigation?.envelope;
+  }
+  function interruptOnPress(event) {
+    if (intro.contains(event.target) && turningEnvelope()) return;
+    stopOpening();
+  }
   for (const ev of ["touchstart", "pointerdown"])
-    listen(document, ev, stopOpening, { passive: true });
+    listen(document, ev, interruptOnPress, { passive: true });
+  listen(intro, "click", (event) => {
+    if (!turningEnvelope()) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, { capture: true });
   listen(reduced, "change", setupGlide);
   listen(touch, "change", setupGlide);
   listen(window, "pagehide", () => {
@@ -321,6 +341,7 @@ function attachInteractions() {
     // Reserve time for the close regardless of how far the footer is from the letter.
     const introFraction = clamp((intro.offsetHeight - stage.offsetHeight) / (window.scrollY || 1));
     go(0, {
+      userData: { envelope: true },
       duration: 2.45,
       easing: (t) => t < 0.45
         ? (1 - introFraction) * ease(t / 0.45)

@@ -202,6 +202,43 @@ test.describe("iPhone 13 Pro Max viewport", () => {
   });
 });
 
+// Locator clicks would wait until the entrance stops moving, and the front
+// button becomes inert midway through the flip.
+async function pressCenter(page: Page) {
+  const { width, height } = page.viewportSize()!;
+  if (test.info().project.use.hasTouch) await page.touchscreen.tap(width / 2, height / 2);
+  else await page.mouse.click(width / 2, height / 2);
+}
+
+test("a click during delivery opens the letter", async ({ page }) => {
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => {
+    const entrance = document.querySelector(".stage")?.getAnimations()[0];
+    return entrance && Number(entrance.currentTime) >= 250;
+  }, undefined, { timeout: 2500 });
+  await pressCenter(page);
+  await expect(page.locator(".letter")).toHaveClass(/signed/);
+});
+
+test("clicking the envelope again mid-flip still opens the letter", async ({ page }) => {
+  await activate(page.locator(".mail"));
+  await expect(page.locator(".backmail")).toHaveCSS("opacity", "1");
+  await pressCenter(page);
+  await expect(page.locator(".letter")).toHaveClass(/signed/);
+  await expect(page.locator(".front")).toHaveCSS("opacity", "0");
+  await expect(page.locator(".inkmark")).toHaveCount(0);
+});
+
+test("clicking the returning envelope lets it finish closing", async ({ page }) => {
+  await activate(page.getByRole("button", { name: "Back to the envelope" }));
+  await page.waitForFunction(() => document.querySelector<HTMLElement>(".backmail")!.style.opacity === "1");
+  await pressCenter(page);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator(".inkmark")).toHaveCount(0);
+  await activate(page.locator(".mail"));
+  await expect(page.locator(".letter")).toHaveClass(/signed/);
+});
+
 test("return from the footer shows the entire envelope", async ({ page }) => {
   await activate(page.getByRole("button", { name: "Back to the envelope" }));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
