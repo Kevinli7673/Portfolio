@@ -1715,6 +1715,10 @@ footer {
   scrollbar-width: thin;
   scrollbar-color: #6e533966 transparent;
 }
+.scroll > .binder {
+  height: auto;
+  overflow: clip;
+}
 .toolbar {
   display: flex;
   justify-content: space-between;
@@ -1737,7 +1741,7 @@ footer {
   box-shadow: 0.25cqw 0.65cqw 1.65cqw #4f3a193b;
   padding: 4cqw 5cqw 6cqw;
 }
-.sheets h2 {
+.sheets > :is(h1, h2) {
   font: italic 7.7cqw/1 var(--serif);
   letter-spacing: -0.05em;
   margin: 0 0 1.8cqw;
@@ -1747,7 +1751,7 @@ footer {
   padding: 4cqw 0;
   position: relative;
 }
-.index h3 {
+.index :is(h2, h3) {
   font: normal 4.5cqw/1.05 var(--serif);
   letter-spacing: -0.045em;
   margin: 1cqw 0;
@@ -1839,7 +1843,7 @@ footer {
   .career .booklinks .action {
     font-size: 4.05cqw;
   }
-  .archive .action {
+  .binder .action {
     font-size: 4.6cqw;
   }
   .toolbar {
@@ -1852,7 +1856,7 @@ footer {
     padding: 6cqw;
     margin: 4cqw 3cqw;
   }
-  .sheets h2 {
+  .sheets > :is(h1, h2) {
     font-size: 11cqw;
     margin-bottom: 4cqw;
   }
@@ -1879,7 +1883,7 @@ footer {
   .index small {
     font-size: 3.3cqw;
   }
-  .index h3 {
+  .index :is(h2, h3) {
     font-size: 7.2cqw;
     margin: 2cqw 0;
   }
