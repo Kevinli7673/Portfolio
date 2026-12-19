@@ -327,7 +327,7 @@ function attachInteractions() {
     if (event.persisted && !glide) setupGlide();
   });
   function pos(el) {
-    return el.getBoundingClientRect().top + window.scrollY;
+    return el.getBoundingClientRect().top + window.scrollY - $("nav").offsetHeight;
   }
   mail.onclick = (e) => {
     if (e.target.closest(".stamp")) {
@@ -337,9 +337,15 @@ function attachInteractions() {
     openLetter();
   };
   $(".sign button").onclick = () => go(pos(work) - 12, glideTime(0.85));
-  $(".again").onclick = () => {
+  $("nav button").onclick = $(".again").onclick = () => {
+    if (window.scrollY === 0) return;
+    const travel = intro.offsetHeight - stage.offsetHeight;
+    if (window.scrollY <= travel) {
+      go(0, { userData: { envelope: true }, duration: 1.35, easing: ease });
+      return;
+    }
     // Reserve time for the close regardless of how far the footer is from the letter.
-    const introFraction = clamp((intro.offsetHeight - stage.offsetHeight) / (window.scrollY || 1));
+    const introFraction = travel / window.scrollY;
     go(0, {
       userData: { envelope: true },
       duration: 2.45,
@@ -808,7 +814,7 @@ function attachInteractions() {
     fx?.cancel();
     closingCard?.cancel();
     all(".entry .extra, .stat strong svg, .peek, .inkmark").forEach((node) => node.remove());
-    all(".mail, .sign button, .again, .print, .shut, .roleDetail, .return").forEach((node) => {
+    all("nav button, .mail, .sign button, .again, .print, .shut, .roleDetail, .return").forEach((node) => {
       node.onclick = null;
     });
   };

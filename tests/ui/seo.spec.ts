@@ -50,7 +50,8 @@ test("the home page serves the letter, profile, and crawlable archive links", as
   await expect(page.locator(".work")).toContainText("Rescuebot");
   await expect(page.locator(".career")).toContainText("Knight Hacks");
   for (const { path } of pages.slice(1)) {
-    await expect(page.locator(`a[href="${path}"]`)).toBeVisible();
+    await expect(page.locator(`nav a[href="${path}"]`)).toBeVisible();
+    await expect(page.locator(`a[data-book][href="${path}"]`)).toBeVisible();
   }
   const json = await page.locator('script[type="application/ld+json"]').allTextContents();
   expect(json.map((value) => JSON.parse(value))).toEqual(

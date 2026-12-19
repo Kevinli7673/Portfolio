@@ -29,8 +29,9 @@ test("paper and the opening scene fill the viewport without a second scrollbar",
   const viewport = page.viewportSize()!;
   await expect(page.locator(".stage")).toHaveCSS("transform", "none");
   const stage = await page.locator(".stage").boundingBox();
-  expect(stage?.height).toBeCloseTo(viewport.height, 0);
-  expect(stage?.y).toBe(0);
+  const nav = await page.getByRole("navigation").boundingBox();
+  expect(stage!.height + nav!.height).toBeCloseTo(viewport.height, 0);
+  expect(stage?.y).toBe(nav!.height);
   const paper = await page.locator(".scroll").boundingBox();
   expect(paper?.x).toBe(0);
   expect(paper?.width).toBe(viewport.width);
@@ -42,7 +43,7 @@ test("paper and the opening scene fill the viewport without a second scrollbar",
     let fullHeight: number | undefined;
     for (const height of [956, 763, 735, 732]) {
       await page.setViewportSize({ width: 440, height });
-      await expect(page.locator(".stage")).toHaveCSS("height", height + "px");
+      await expect(page.locator(".stage")).toHaveCSS("height", `${height - nav!.height}px`);
       const envelope = (await page.locator(".mail").boundingBox())!;
       fullHeight ??= envelope.height;
       expect(envelope.height).toBeCloseTo(fullHeight, 0);
@@ -57,9 +58,27 @@ test("paper and the opening scene fill the viewport without a second scrollbar",
     expect(pocket.width / pocket.height).toBeGreaterThan(1.4);
     await frame(page, 0);
     await page.setViewportSize({ width: 568, height: 320 });
-    await expect(page.locator(".stage")).toHaveCSS("height", "320px");
+    await expect(page.locator(".stage")).toHaveCSS("height", `${320 - nav!.height}px`);
     await expect(page.locator(".mail")).toBeInViewport({ ratio: 1 });
     await expect(page.locator(".scrollhint")).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("persistent navigation returns home and opens the standalone pages", async ({ page }) => {
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await activate(nav.getByRole("button", { name: "Home" }));
+  await activate(page.locator(".mail"));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await activate(nav.getByRole("button", { name: "Home" }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await frame(page, ".career");
+  await expect(nav).toBeInViewport({ ratio: 1 });
+  await activate(nav.getByRole("button", { name: "Home" }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  for (const path of ["/projects", "/experience"]) {
+    await activate(nav.locator(`a[href="${path}"]`));
+    await expect(page).toHaveURL(path);
+    await page.goBack();
   }
 });
 

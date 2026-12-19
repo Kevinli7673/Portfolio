@@ -55,6 +55,11 @@ export default function Home() {
         </filter>
       </svg>
       <div className="scroll">
+        <nav aria-label="Main">
+          <button type="button" aria-current="page">Home</button>
+          <a href="/projects">Projects</a>
+          <a href="/experience">Experience</a>
+        </nav>
         <div className="desk">
           <Envelope />
           <ProjectPostcards />
