@@ -78,6 +78,12 @@ test("persistent navigation returns home and opens the standalone pages", async 
   for (const path of ["/projects", "/experience"]) {
     await activate(nav.locator(`a[href="${path}"]`));
     await expect(page).toHaveURL(path);
+    await expect(nav.locator('[aria-current="page"]')).toHaveAttribute("href", path);
+    const sheets = page.locator(".sheets");
+    await expect(sheets).toBeVisible();
+    await expect(sheets.locator(path === "/projects" ? ".projectRow" : ".fullrole")).toHaveCount(
+      path === "/projects" ? 6 : 4,
+    );
     await page.goBack();
   }
 });
