@@ -1746,6 +1746,43 @@ footer {
   letter-spacing: -0.05em;
   margin: 0 0 1.8cqw;
 }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  nav {
+    view-transition-name: portfolio-nav;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 220ms;
+  }
+
+  /* Only animate standalone sheets. The homepage dialog has its own page turn. */
+  .scroll > .binder {
+    animation: arrive 540ms cubic-bezier(.2, .8, .23, 1);
+  }
+  .scroll > .binder article {
+    animation: liftEntry 480ms cubic-bezier(.2, .8, .23, 1) 90ms backwards;
+  }
+  .scroll > .binder article:nth-child(2) {
+    animation-delay: 160ms;
+  }
+  .scroll > .binder article:nth-child(n + 3) {
+    animation-delay: 230ms;
+  }
+  @keyframes arrive {
+    from {
+      opacity: .65;
+      transform: translateY(20px);
+    }
+  }
+  @keyframes liftEntry {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+}
 .index article {
   border-top: 1px solid #1d477e45;
   padding: 4cqw 0;
