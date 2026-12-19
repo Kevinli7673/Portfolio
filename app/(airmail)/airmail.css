@@ -74,7 +74,8 @@ button:focus-visible {
   outline-offset: 4px;
 }
 .scroll {
-  --scene-height: 100dvh;
+  --nav-height: calc(44px + env(safe-area-inset-top));
+  --scene-height: calc(100dvh - var(--nav-height));
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -264,17 +265,22 @@ button:focus-visible {
   height: 1.8cqw;
 }
 nav {
-  position: relative;
-  padding: 2.2cqw 0 4.1cqw;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--nav-height);
+  padding-top: env(safe-area-inset-top);
+  background: linear-gradient(110deg, #e6dac4, #dcd0bc);
   display: flex;
-  gap: 4.6cqw;
+  gap: clamp(22px, 4vw, 54px);
   justify-content: center;
   align-items: center;
-  font: clamp(14px, 2.6cqw, 30px)/1.4 var(--serif);
+  font: clamp(16px, 1.55vw, 23px)/1.4 var(--hand);
 }
 nav button,
 nav a {
   position: relative;
+  line-height: 44px;
 }
 nav [aria-current]:after,
 nav :hover:after,
@@ -289,6 +295,12 @@ nav :hover:after,
   bottom: -0.1cqw;
   transform: rotate(-3deg);
   border-radius: 60% 20%;
+}
+nav [aria-current]:after,
+nav :hover:after {
+  height: 2px;
+  bottom: 8px;
+  background: #a03a4b;
 }
 .action {
   position: relative;
@@ -556,11 +568,6 @@ nav :hover:after,
     font-size: 4.3cqw;
     left: 7%;
     bottom: 11%;
-  }
-  nav {
-    gap: 3.7cqw;
-    font-size: 4.25cqw;
-    padding: 1cqw 0 6cqw;
   }
   .letter {
     padding: 8cqw 6cqw;
@@ -855,12 +862,12 @@ nav :hover:after,
 }
 .stage {
   container-type: inline-size;
-  width: min(100%, 137svh);
+  width: min(100%, calc((100svh - var(--nav-height)) * 1.37));
   margin-inline: auto;
   --mail-top: calc(50% - 28cqw);
   height: var(--scene-height);
   position: sticky;
-  top: 0;
+  top: var(--nav-height);
   isolation: isolate;
   perspective: 1500px;
 }
@@ -2146,7 +2153,7 @@ footer {
 @media (pointer: coarse) {
   /* Keep the sticky scene still when the browser toolbar retracts during a swipe. */
   .scroll {
-    --scene-height: 100svh;
+    --scene-height: calc(100svh - var(--nav-height));
     background-size: auto, 229px 220px;
   }
   .shut:before {
